@@ -1,0 +1,16 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Contact</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <div class="register-container">
+        <h1>Contact</h1>
+        <p>If you need help, email us at <strong>support@mydiary.com</strong> or call <strong>+91 12345 67890</strong>.</p>
+        <a href="{% url 'user_dashboard' %}" class="back-btn">← Back to Dashboard</a>
+    </div>
+</body>
+</html>

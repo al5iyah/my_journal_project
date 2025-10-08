@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <a href="{% url 'admin_users_list' %}" class="card">
+        <h3>👥 View Users</h3>
+        <p>See all registered users</p>
+    </a>
+    <a href="{% url 'manage_feedback' %}" class="card">
+        <h3>💬 Manage Feedback</h3>
+        <p>Edit or remove feedback messages</p>
+    </a>
+    <a href="{% url 'manage_therapists' %}" class="card">
+    <h3>🩺 Manage Therapist Contacts</h3>
+    <p>Update therapist details</p>
+</a>
+
+    <a href="{% url 'admin_mood_summary' %}" class="card">
+    <h3>📊 View Mood Summaries</h3>
+    <p>Track mood trends of all users</p>
+</a>
+
+
+</div>
+{% endblock %}

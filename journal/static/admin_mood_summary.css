@@ -1,0 +1,87 @@
+body {
+    font-family: "Segoe UI", sans-serif;
+    background-color: #f9f7f4;
+    margin: 0;
+    padding: 20px;
+}
+
+.admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #8b5e3c;
+    color: white;
+    padding: 15px 20px;
+    border-radius: 10px;
+}
+
+.admin-header h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.back-dashboard {
+    text-decoration: none;
+    color: white;
+    background-color: #6c63ff;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.summary-container {
+    max-width: 900px;
+    margin: 20px auto;
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.insight-box, .mood-chart, .daily-trend {
+    margin-bottom: 25px;
+    padding: 15px;
+    border-radius: 10px;
+    background-color: #f0ebe6;
+}
+
+.insight-box h3, .mood-chart h3, .daily-trend h3 {
+    margin-top: 0;
+}
+
+canvas {
+    max-width: 100%;
+    margin: 10px auto;
+    display: block;
+}
+
+.month-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+}
+
+.header-left {
+    display: flex;
+    flex-direction: column;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+#userSelect {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 15px;
+}
+
+.month-label {
+    font-size: 14px;
+    color: #f1f1f1;
+    margin-top: 2px;
+}
+

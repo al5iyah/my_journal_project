@@ -1,0 +1,61 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>View Diary Entry</title>
+    <link rel="stylesheet" href="{% static 'user_dashboard.css' %}">
+</head>
+<body>
+
+<div class="diary-wrapper">
+    <div class="diary-container">
+
+        <h1>📝 View Diary Entry</h1>
+
+        <!-- Date -->
+        <div class="entry-info">
+            <strong>Date:</strong> {{ entry.created_at|date:"d M Y, H:i" }}
+        </div>
+
+        <!-- Mood -->
+        <div class="entry-info">
+            <strong>Mood:</strong>
+            <span class="{{ entry.mood }}">{{ entry.mood|capfirst }}</span>
+        </div>
+
+        <!-- Feedback (if exists) -->
+        {% if feedback_message %}
+        <div class="entry-info-box feedback-box {{ entry.mood }}">
+            ✨ Feedback: {{ feedback_message }}
+        </div>
+        {% endif %}
+
+        <!-- Therapist suggestion -->
+{% if seek_help %}
+<div class="entry-info-box therapist-box">
+    ⚠️ It seems you've had a few low days in a row. Consider reaching out to a professional:
+    <ul>
+        {% for therapist in therapists %}
+        <li>{{ therapist.name }} - <a href="tel:{{ therapist.contact_info }}">{{ therapist.contact_info }}</a>
+            {% if therapist.location %} ({{ therapist.location }}){% endif %}</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+
+        <!-- Diary Content -->
+        <div class="entry-content">
+            {{ entry.content }}
+        </div>
+
+        <!-- Back Button -->
+        <div class="form-actions">
+            <a class="back-btn" href="{% url 'diary_entries' %}">🔙 Back to Diary</a>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

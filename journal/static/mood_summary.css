@@ -1,0 +1,125 @@
+body {
+    font-family: "Segoe UI", sans-serif;
+    background-color: #f9f7f4;
+    margin: 0;
+    padding: 20px;
+}
+
+.user-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #8b5e3c;
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.user-header h2 {
+    margin: 0;
+}
+
+.header-link {
+    color: white;
+    text-decoration: none;
+    font-weight: 500;
+    background-color: #6c63ff;
+    padding: 8px 14px;
+    border-radius: 8px;
+}
+
+.summary-container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.month-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.nav-btn {
+    background-color: #6c63ff;
+    color: white;
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.month-year {
+    font-weight: bold;
+    font-size: 1.2em;
+}
+
+.mood-chart {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+canvas {
+    max-width: 400px;
+    margin: 0 auto;
+    display: block;
+}
+
+.recent-moods h3 {
+    margin-bottom: 10px;
+}
+
+.recent-moods ul {
+    list-style: none;
+    padding: 0;
+}
+
+.recent-moods li {
+    margin-bottom: 8px;
+    background-color: #f0ebe6;
+    padding: 8px 10px;
+    border-radius: 6px;
+}
+
+.insight-box {
+    background-color: #fff5d7;
+    padding: 15px;
+    border-radius: 8px;
+    font-style: italic;
+    margin-bottom: 20px;
+}
+
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #8b5e3c;
+    color: white;
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.header-left h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.header-right a.back-dashboard {
+    text-decoration: none;
+    color: white;
+    background-color: #6c63ff;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: 0.2s;
+}
+
+.header-right a.back-dashboard:hover {
+    background-color: #5a4bdb;
+}

@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add New Diary Entry</title>
+    <link rel="stylesheet" href="{% static 'user_dashboard.css' %}">
+</head>
+<body>
+
+<div class="diary-wrapper">
+    <div class="diary-container">
+        <h1>📝 Add New Diary Entry</h1>
+
+        <form id="diary-form">
+            {% csrf_token %}
+            <textarea name="content" id="content" placeholder="Write your thoughts here..."></textarea>
+            <div class="form-actions">
+                <button type="submit">Add Entry</button>
+                <a class="back-btn" href="{% url 'diary_entries' %}">🏠 Back to Diary</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.getElementById('diary-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const content = document.getElementById('content').value.trim();
+    if (!content) {
+        alert("Diary entry cannot be empty!");
+        return;
+    }
+
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    const response = await fetch("{% url 'add_diary_entry' %}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": csrfToken
+        },
+        body: JSON.stringify({ content })
+    });
+
+    const data = await response.json();
+
+    if (data.success) {
+        // Redirect to view diary entry page
+        window.location.href = "{% url 'view_diary_entry' entry_id=0 %}".replace('/0/', '/' + data.entry_id + '/');
+    } else {
+        alert(data.error);
+    }
+});
+</script>
+
+</body>
+</html>

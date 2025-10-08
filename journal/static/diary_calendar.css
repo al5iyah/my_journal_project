@@ -1,0 +1,105 @@
+body {
+    font-family: "Poppins", sans-serif;
+    background-color: #f8f5ef;
+    color: #3c2f23;
+    margin: 0;
+    padding: 0;
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #93693c;
+    color: white;
+    padding: 15px 25px;
+}
+
+.calendar-header h1 {
+    font-size: 1.8em;
+    margin: 0;
+}
+
+.back-btn {
+    background: white;
+    color: #93693c;
+    padding: 8px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+.back-btn:hover { background-color: #e8d9c3; }
+
+.calendar-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 20px auto;
+    max-width: 800px;
+}
+
+form select, .go-btn {
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #b9a189;
+    background: white;
+    font-weight: 500;
+    color: #4a3b2e;
+}
+
+.go-btn {
+    background-color: #93693c;
+    color: white;
+    cursor: pointer;
+}
+.go-btn:hover { background-color: #7b5633; }
+
+.streak-display {
+    font-weight: bold;
+    font-size: 1em;
+    color: #4a3b2e;
+}
+
+.calendar-container {
+    max-width: 800px;
+    margin: 0 auto 40px;
+    background-color: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+}
+
+.weekdays, .week {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+
+.weekdays {
+    text-align: center;
+    font-weight: 600;
+    color: #5a4a3a;
+    padding-bottom: 10px;
+}
+
+.day {
+    height: 85px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 10px;
+    margin: 4px;
+    font-weight: 600;
+    transition: transform 0.2s ease, background 0.2s ease;
+    cursor: default;
+}
+.day:hover { transform: scale(1.07); }
+
+/* Day states */
+.day.empty { background-color: #f1ece5; color: #888; }
+.day.today { border: 2px solid #93693c; }
+.day.inactive { background: transparent; }
+
+.day.positive { background-color: #c7f9cc; }
+.day.neutral { background-color: #fff7ae; }
+.day.negative { background-color: #f9c0c0; }

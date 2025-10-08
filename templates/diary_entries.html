@@ -1,0 +1,73 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Diary</title>
+    <link rel="stylesheet" href="{% static 'user_dashboard.css' %}">
+</head>
+<body>
+
+<div class="container">
+
+{% if messages %}
+<div class="messages-container">
+    {% for message in messages %}
+        <div class="message {{ message.tags }}">
+            {{ message }}
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+
+    <div class="header">
+        <h1>📝 My Diary</h1>
+        <div class="header-buttons">
+            <a class="btn add-entry" href="{% url 'add_diary_entry' %}">➕ Add New Entry</a>
+            <a class="btn back-dashboard" href="{% url 'user_dashboard' %}">🔙 Back to Dashboard</a>
+        </div>
+    </div>
+
+    <!-- Search Form -->
+<div class="search-container">
+    <form method="GET" action="{% url 'diary_entries' %}" class="search-form">
+        <input type="date" name="date" value="{{ request.GET.date }}" class="search-input">
+        <button type="submit" class="search-btn">🔍 Search</button>
+        <a href="{% url 'diary_entries' %}" class="reset-btn">Reset</a>
+    </form>
+</div>
+
+
+    <table class="entries-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Content</th>
+                <th>Mood</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in entries %}
+            <tr>
+                <td>{{ entry.created_at|date:"d M Y" }}</td>
+                <td>{{ entry.content|truncatechars:80 }}</td>
+                <td class="{{ entry.mood }}">{{ entry.mood|capfirst }}</td>
+                <td>
+                   <a href="{% url 'view_diary_entry' entry.id %}" class="view-btn">View</a>
+                   <a href="{% url 'delete_diary_entry' entry.id %}" class="delete-btn"
+                      onclick="return confirm('Are you sure you want to delete this entry?');">Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">No entries yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Diary Writing Tracker</title>
+    <link rel="stylesheet" href="{% static 'diary_calendar.css' %}">
+</head>
+<body>
+
+<div class="calendar-header">
+    <h1>🪶 Diary Writing Tracker</h1>
+    <a href="{% url 'user_dashboard' %}" class="back-btn">Back to Dashboard</a>
+</div>
+
+<div class="calendar-controls">
+    <form method="get">
+        <select name="month">
+            {% for num, name in months %}
+                <option value="{{ num }}" {% if num == month %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+        </select>
+        <select name="year">
+            {% for y in years %}
+                <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="go-btn">Go</button>
+    </form>
+    <div class="streak-display">🔥 Current Streak: {{ streak_count }} days</div>
+</div>
+
+<div class="calendar-container">
+    <div class="weekdays">
+        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+    </div>
+    {% for week in calendar %}
+        <div class="week">
+            {% for day in week %}
+                {% if day.is_current_month %}
+                    {% if day.has_entry %}
+                        <a href="{% url 'view_diary_entry' day.entry_id %}" class="day {{ day.mood }} {% if day.is_today %}today{% endif %}" 
+                           title="{{ day.date|date:'F j, Y' }} - {{ day.mood|capfirst }}">
+                            {{ day.date.day }}
+                        </a>
+                    {% else %}
+                        <div class="day empty {% if day.is_today %}today{% endif %}">{{ day.date.day }}</div>
+                    {% endif %}
+                {% else %}
+                    <div class="day inactive"></div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    {% endfor %}
+</div>
+
+</body>
+</html>

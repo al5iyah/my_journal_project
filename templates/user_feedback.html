@@ -1,0 +1,53 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Feedback</title>
+    <link rel="stylesheet" href="{% static 'user_feedback.css' %}">
+</head>
+<body>
+
+<header class="user-header">
+    <div class="logo">
+        <a href="{% url 'user_dashboard' %}">My Digital Diary</a>
+    </div>
+    <nav class="nav-links">
+         <a href="{% url 'user_dashboard' %}">🔙Back to dashboard</a>
+         </nav>
+</header>
+
+<div class="feedback-container">
+    <h2>💬 My Feedback</h2>
+    <p class="mood-line">Mood: {{ mood|title }} {{ emoji }}</p>
+
+    {% if suggestions %}
+        <p class="intro">We noticed you’ve been feeling {{ mood }}. Here are some suggestions:</p>
+        <ul class="suggestions-list">
+            {% for feedback in suggestions %}
+                <li>💡 {{ feedback.message }}</li>
+            {% endfor %}
+        </ul>
+
+        <div class="quote-box">
+            <p>“{{ quote }}”</p>
+            <span class="quote-tag">— Quote of the Day</span>
+        </div>
+    {% else %}
+        <p class="no-feedback">No feedback available. Keep writing your diary entries!</p>
+    {% endif %}
+
+    {% if seek_help %}
+        <div class="seek-help-box">
+            <h3>⚠️ You’ve had a few tough days</h3>
+            <p>It seems you’ve been feeling down for several consecutive entries. Consider seeking help from a professional therapist:</p>
+           
+           
+    {% endif %}
+
+    <div class="buttons">
+        <a href="{% url 'user_therapist_contacts' %}" class="btn">📞 Contact Therapist</a>
+        </div>
+</div>
+
+</body>
+</html>

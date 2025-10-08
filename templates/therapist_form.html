@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} Therapist{% endblock %}
+
+{% block header_buttons %}
+<a href="{% url 'manage_therapists' %}" class="header-btn">⬅ Back to Therapist List</a>
+<a href="{% url 'logout' %}" class="header-btn">Logout</a>
+{% endblock %}
+
+{% block content %}
+<div class="summary-container">
+    <h2 style="text-align:center; margin-bottom:20px;">{{ action }} Therapist Contact</h2>
+
+    <form method="post" style="max-width:500px; margin:auto;">
+        {% csrf_token %}
+        <label>Name:</label>
+        <input type="text" name="name" value="{{ therapist.name|default:'' }}" required style="width:100%; padding:8px; margin-bottom:10px;">
+
+        <label>Contact Info:</label>
+        <input type="text" name="contact_info" value="{{ therapist.contact_info|default:'' }}" required style="width:100%; padding:8px; margin-bottom:10px;">
+
+        <label>Location (optional):</label>
+        <input type="text" name="location" value="{{ therapist.location|default:'' }}" style="width:100%; padding:8px; margin-bottom:10px;">
+
+        <button type="submit" class="header-btn" style="background-color:#4CAF50;">{{ action }}</button>
+    </form>
+</div>
+{% endblock %}

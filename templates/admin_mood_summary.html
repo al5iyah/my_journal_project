@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block title %}Admin Mood Summary{% endblock %}
+
+{% block header_buttons %}
+<a href="{% url 'admin_dashboard' %}" class="header-btn">⬅ Back to Dashboard</a>
+<a href="{% url 'logout' %}" class="header-btn">Logout</a>
+{% endblock %}
+
+{% block content %}
+<div class="summary-container">
+
+    <!-- Heading -->
+    <h2 style="text-align:center; margin-bottom:20px;">📊 Mood Summary</h2>
+
+    <!-- User/Month/Year Selector Form -->
+    <form id="userMonthForm" method="get" style="margin-bottom: 20px;">
+        <label for="userSelect">Select User:</label>
+        <select id="userSelect" name="user_id" onchange="this.form.submit()">
+            <option value="">-- Select User --</option>
+            {% for user in all_users %}
+                {% if not user.is_superuser %}
+                    <option value="{{ user.id }}" {% if target_user and user.id == target_user.id %}selected{% endif %}>
+                        {{ user.username }}
+                    </option>
+                {% endif %}
+            {% endfor %}
+        </select>
+
+        <label for="monthSelect">Month:</label>
+        <select id="monthSelect" name="month" onchange="this.form.submit()">
+            {% for num, name in months %}
+                <option value="{{ num }}" {% if num == month %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="yearSelect">Year:</label>
+        <select id="yearSelect" name="year" onchange="this.form.submit()">
+            {% for y in years %}
+                <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+            {% endfor %}
+        </select>
+    </form>
+
+    <hr>
+
+    {% if target_user %}
+        <h3>Mood Summary for {{ target_user.username }} - {{ month_name }} {{ year }}</h3>
+
+        <ul>
+            <li>Positive: {{ positive_count|default:0 }}</li>
+            <li>Neutral: {{ neutral_count|default:0 }}</li>
+            <li>Negative: {{ negative_count|default:0 }}</li>
+        </ul>
+
+        <p>{{ mood_insight }}</p>
+
+        <!-- Mood Graph -->
+        <div style="width: 300px; margin: 20px auto;">
+            <canvas id="moodChart"></canvas>
+        </div>
+
+        <!-- Chart.js -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            const ctx = document.getElementById('moodChart').getContext('2d');
+            const data = {
+                labels: ['Positive', 'Neutral', 'Negative'],
+                datasets: [{
+                    label: 'Mood distribution',
+                    data: [
+                        {{ positive_count|default:0 }},
+                        {{ neutral_count|default:0 }},
+                        {{ negative_count|default:0 }}
+                    ],
+                    backgroundColor: [
+                        'rgba(0, 200, 0, 0.7)',      // Green for Positive
+                        'rgba(255, 206, 86, 0.7)',   // Yellow for Neutral
+                        'rgba(255, 0, 0, 0.7)'       // Red for Negative
+                    ],
+                    borderColor: [
+                        'rgba(0, 200, 0, 1)',
+                        'rgba(255, 206, 86, 1)',
+                        'rgba(255, 0, 0, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            };
+
+            new Chart(ctx, {
+                type: 'pie',
+                data: data,
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.raw;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        </script>
+    {% else %}
+        <p>Please select a user from above to view the mood summary.</p>
+    {% endif %}
+
+</div>
+{% endblock %}

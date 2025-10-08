@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Feedback{% endblock %}
+
+{% block header_buttons %}
+<a href="{% url 'admin_dashboard' %}" class="header-btn">⬅ Back to Dashboard</a>
+<a href="{% url 'logout' %}" class="header-btn">Logout</a>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <h1>💬 Manage Feedback</h1>
+
+    <!-- Feedback messages (success, error) -->
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+            <div class="message {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Mood Filter Bar -->
+<div class="filter-bar">
+    <a href="{% url 'manage_feedback' %}" 
+       class="table-btn {% if not selected_mood %}active{% endif %}">All</a>
+
+    <a href="?mood=positive" 
+       class="table-btn positive {% if selected_mood == 'positive' %}active{% endif %}">
+       😊 Positive
+    </a>
+
+    <a href="?mood=neutral" 
+       class="table-btn neutral {% if selected_mood == 'neutral' %}active{% endif %}">
+       😐 Neutral
+    </a>
+
+    <a href="?mood=negative" 
+       class="table-btn negative {% if selected_mood == 'negative' %}active{% endif %}">
+       ☹️ Negative
+    </a>
+</div>
+
+
+    <!-- Add Feedback Button -->
+    <a href="{% url 'add_feedback' %}" class="table-btn add-btn">➕ Add New Feedback</a>
+
+    <!-- Feedback Table -->
+    <table>
+        <thead>
+            <tr>
+                <th>Mood</th>
+                <th>Message</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for fb in feedback_messages %}
+            <tr>
+                <td>{{ fb.mood_category|title }}</td>
+                <td>{{ fb.message }}</td>
+                <td class="actions">
+                    <div class="action-buttons">
+                         <a href="{% url 'edit_feedback' fb.id %}" class="table-btn">✏️ Edit</a>
+                         <a href="{% url 'delete_feedback' fb.id %}" class="table-btn delete-btn">🗑 Delete</a>
+                    </div>
+                </td>
+
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3" class="empty-row">No feedback available yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #f9f7f3;
+    color: #333;
+    margin: 0;
+    padding: 0;
+}
+
+.user-header {
+    background-color: #93693c;  /* Same leather brown */
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 30px;
+}
+
+.logo a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 20px;
+}
+
+.nav-links a {
+    color: white;
+    margin: 0 10px;
+    text-decoration: none;
+}
+
+.nav-links a.active {
+    text-decoration: underline;
+    font-weight: bold;
+}
+
+.nav-links .logout-btn {
+    background: #c74a4a;
+    padding: 5px 10px;
+    border-radius: 5px;
+}
+
+.feedback-container {
+    background: white;
+    margin: 40px auto;
+    padding: 30px;
+    border-radius: 15px;
+    width: 70%;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.feedback-container h2 {
+    text-align: center;
+    color: #93693c;
+}
+
+.mood-line {
+    font-size: 18px;
+    text-align: center;
+}
+
+.intro {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.suggestions-list {
+    list-style-type: none;
+    padding: 0;
+    margin-top: 20px;
+}
+
+.suggestions-list li {
+    background: #f0e6da;
+    margin: 10px 0;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+.quote-box {
+    margin-top: 30px;
+    text-align: center;
+    background: #fff9e6;
+    padding: 20px;
+    border-left: 4px solid #93693c;
+    border-radius: 8px;
+}
+
+.quote-tag {
+    display: block;
+    margin-top: 10px;
+    font-size: 14px;
+    color: #93693c;
+    font-style: italic;
+}
+
+.no-feedback {
+    text-align: center;
+    margin-top: 30px;
+    color: gray;
+}
+
+.buttons {
+    text-align: center;
+    margin-top: 30px;
+}
+
+.btn {
+    background-color: #93693c;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    margin: 5px;
+    transition: background-color 0.3s;
+}
+
+.btn:hover {
+    background-color: #b37a50;
+}
+
+.back-btn {
+    background-color: #4a6fa5;
+}

@@ -1,0 +1,83 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mood Summary</title>
+    <link rel="stylesheet" href="{% static 'mood_summary.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<header class="user-header">
+    <h2>📊 Mood Summary</h2>
+    <a href="{% url 'user_dashboard' %}" class="header-link">🔙 Back to Dashboard</a>
+</header>
+
+<div class="summary-container">
+
+    <!-- Insight box first -->
+    <section class="insight-box">
+        <h3>💡 Insight</h3>
+        <p>{{ mood_insight }}</p>
+    </section>
+
+    <!-- Month and navigation -->
+    <div class="month-navigation">
+        <a href="?month={{ prev_month.month }}&year={{ prev_month.year }}" class="nav-btn">⬅ Previous</a>
+        <span class="month-year">{{ month_name }} {{ year }}</span>
+        <a href="?month={{ next_month.month }}&year={{ next_month.year }}" class="nav-btn">Next ➡</a>
+    </div>
+
+    <!-- Chart -->
+    <section class="mood-chart">
+        <canvas id="moodChart"></canvas>
+    </section>
+
+    <!-- Recent diary entries -->
+    <section class="recent-moods">
+        <h3>Last 5 Entries</h3>
+        {% if recent_entries %}
+        <ul>
+            {% for entry in recent_entries %}
+                <li>
+                    <strong>{{ entry.created_at|date:"d M Y" }}</strong> — {{ entry.mood|capfirst }}
+                </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p>No diary entries found this month.</p>
+        {% endif %}
+    </section>
+
+</div>
+
+<script>
+const moodData = JSON.parse('{{ mood_data|safe }}');
+
+const ctx = document.getElementById('moodChart').getContext('2d');
+new Chart(ctx, {
+    type: 'pie',
+    data: {
+        labels: ['Positive', 'Neutral', 'Negative'],
+        datasets: [{
+            data: [moodData.positive, moodData.neutral, moodData.negative],
+            backgroundColor: ['#68B984', '#FFD966', '#E57373'],
+            borderColor: '#fff',
+            borderWidth: 2
+        }]
+    },
+    options: {
+        plugins: {
+            legend: { position: 'bottom' },
+            title: {
+                display: true,
+                text: 'Mood Distribution',
+                font: { size: 16 }
+            }
+        }
+    }
+});
+</script>
+
+</body>
+</html>

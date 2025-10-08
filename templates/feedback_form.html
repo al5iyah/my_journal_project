@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} Feedback{% endblock %}
+
+{% block header_buttons %}
+<a href="{% url 'manage_feedback' %}" class="header-btn">⬅ Back to Feedback</a>
+<a href="{% url 'logout' %}" class="header-btn">Logout</a>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>{{ action }} Feedback</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        <label for="mood">Mood:</label>
+        <select name="mood" id="mood" required>
+            <option value="">Select Mood</option>
+            <option value="positive" {% if feedback and feedback.mood_category == 'positive' %}selected{% endif %}>Positive</option>
+            <option value="neutral" {% if feedback and feedback.mood_category == 'neutral' %}selected{% endif %}>Neutral</option>
+            <option value="negative" {% if feedback and feedback.mood_category == 'negative' %}selected{% endif %}>Negative</option>
+        </select>
+
+        <label for="message">Message:</label>
+        <textarea name="message" id="message" rows="4" required>{% if feedback %}{{ feedback.message }}{% endif %}</textarea>
+
+        <button type="submit">{{ action }} Feedback</button>
+    </form>
+</div>
+{% endblock %}

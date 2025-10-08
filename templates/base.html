@@ -1,0 +1,25 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Admin Panel{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'admin_dashboard.css' %}">
+</head>
+<body>
+    <!-- Header bar (common to all pages) -->
+    <header class="admin-header">
+        <h2>Admin Dashboard</h2>
+        <div class="header-buttons">
+            {% block header_buttons %}
+                <a href="{% url 'logout' %}" class="header-btn">Logout</a>
+            {% endblock %}
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <div class="dashboard-container">
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

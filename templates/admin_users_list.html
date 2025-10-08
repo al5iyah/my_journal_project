@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Registered Users{% endblock %}
+
+{% block header_buttons %}
+<a href="{% url 'admin_dashboard' %}" class="header-btn">⬅ Back to Dashboard</a>
+<a href="{% url 'logout' %}" class="header-btn">Logout</a>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>👥 Registered Users</h1>
+
+    <!-- Search form -->
+    <form method="GET" class="search-form">
+        <input type="text" name="q" placeholder="Search users..." value="{{ request.GET.q }}">
+        <button type="submit">🔍 Search</button>
+    </form>
+
+    <!-- Users table -->
+    <table>
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Date Joined</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+                <tr class="{% if user.role == 'admin' %}admin-row{% endif %}">
+                    <td>
+                        {% if user.role == 'admin' %}
+                            {{ user.username }} <span class="admin-badge">System Admin</span>
+                        {% else %}
+                            {{ user.username }}
+                        {% endif %}
+                    </td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.role }}</td>
+                    <td>{{ user.date_joined }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

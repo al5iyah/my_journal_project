@@ -1,0 +1,42 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Digital Diary</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <!-- Hero Section -->
+    <header class="home-header" style="background: linear-gradient(rgba(255,255,255,0.5), rgba(255,255,255,0.5)), url('{% static 'diary_img.jpg' %}') repeat; background-size: cover;">
+        <h1>My Digital Diary</h1>
+        <p>Capture your thoughts, track your moods, and reflect every day.</p>
+        <div class="buttons">
+            <a href="{% url 'login' %}" class="btn">Login</a>
+            <a href="{% url 'register' %}" class="btn">Register</a>
+        </div>
+    </header>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="feature-card">
+            <h2>📝 Write Your Diary</h2>
+            <p>Create new diary entries every day and never forget your thoughts.</p>
+        </div>
+        <div class="feature-card">
+            <h2>📊 Track Your Mood</h2>
+            <p>Analyze your mood trends over time and gain self-awareness.</p>
+        </div>
+        <div class="feature-card">
+            <h2>💡 Get Insights</h2>
+            <p>Receive helpful feedback and tips based on your diary entries.</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="home-footer">
+        <p>&copy; 2025 My Digital Diary. All rights reserved.</p>
+    </footer>
+    
+</body>
+</html>
