@@ -5,12 +5,14 @@
     <meta charset="UTF-8">
     <title>Diary Writing Tracker</title>
     <link rel="stylesheet" href="{% static 'diary_calendar.css' %}">
+     <link rel="stylesheet" href="{% static 'user_header.css' %}"> 
+
 </head>
 <body>
+{% include 'user_header.html' with header_type='back' %}
 
 <div class="calendar-header">
     <h1>🪶 Diary Writing Tracker</h1>
-    <a href="{% url 'user_dashboard' %}" class="back-btn">Back to Dashboard</a>
 </div>
 
 <div class="calendar-controls">

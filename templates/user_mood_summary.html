@@ -4,24 +4,23 @@
 <head>
     <title>Mood Summary</title>
     <link rel="stylesheet" href="{% static 'mood_summary.css' %}">
+    <link rel="stylesheet" href="{% static 'user_header.css' %}"> 
+
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
-<header class="user-header">
-    <h2>📊 Mood Summary</h2>
-    <a href="{% url 'user_dashboard' %}" class="header-link">🔙 Back to Dashboard</a>
-</header>
+{% include 'user_header.html' with header_type='back' %}
 
 <div class="summary-container">
 
-    <!-- Insight box first -->
+    <!-- Insight box -->
     <section class="insight-box">
         <h3>💡 Insight</h3>
         <p>{{ mood_insight }}</p>
     </section>
 
-    <!-- Month and navigation -->
+    <!-- Month navigation -->
     <div class="month-navigation">
         <a href="?month={{ prev_month.month }}&year={{ prev_month.year }}" class="nav-btn">⬅ Previous</a>
         <span class="month-year">{{ month_name }} {{ year }}</span>
@@ -37,15 +36,15 @@
     <section class="recent-moods">
         <h3>Last 5 Entries</h3>
         {% if recent_entries %}
-        <ul>
-            {% for entry in recent_entries %}
-                <li>
-                    <strong>{{ entry.created_at|date:"d M Y" }}</strong> — {{ entry.mood|capfirst }}
-                </li>
-            {% endfor %}
-        </ul>
+            <ul>
+                {% for entry in recent_entries %}
+                    <li>
+                        <strong>{{ entry.created_at|date:"d M Y" }}</strong> — {{ entry.mood|capfirst }}
+                    </li>
+                {% endfor %}
+            </ul>
         {% else %}
-        <p>No diary entries found this month.</p>
+            <p>No diary entries found this month.</p>
         {% endif %}
     </section>
 

@@ -21,10 +21,12 @@
             <option value="negative" {% if feedback and feedback.mood_category == 'negative' %}selected{% endif %}>Negative</option>
         </select>
 
-        <label for="message">Message:</label>
-        <textarea name="message" id="message" rows="4" required>{% if feedback %}{{ feedback.message }}{% endif %}</textarea>
+       <label for="message">Message:</label>
+    <textarea name="message" id="message" rows="4" required>{% if feedback %}{{ feedback.message }}{% endif %}</textarea>
 
+    <div class="form-actions">
         <button type="submit">{{ action }} Feedback</button>
-    </form>
+    </div>
+</form>
 </div>
 {% endblock %}

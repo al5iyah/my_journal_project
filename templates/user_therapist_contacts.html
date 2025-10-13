@@ -1,117 +1,53 @@
 {% load static %}
+{% include 'user_header.html' with header_type='back' %}
 <!DOCTYPE html>
 <html>
 <head>
     <title>Therapist Contacts</title>
     <link rel="stylesheet" href="{% static 'user_dashboard.css' %}">
-    <style>
-        body {
-            font-family: "Segoe UI", sans-serif;
-            background-color: #f9f7f4;
-            margin: 0;
-            padding: 20px;
-        }
-
-        .back-btn {
-            display: inline-block;
-            padding: 10px 20px;
-            background-color: #8b5e3c;
-            color: white;
-            border-radius: 8px;
-            text-decoration: none;
-            font-weight: 500;
-            margin-bottom: 20px;
-        }
-
-        .welcome-banner {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        .welcome-banner h1 {
-            margin-bottom: 5px;
-        }
-
-        .search-box {
-            max-width: 400px;
-            margin: 0 auto 20px auto;
-            display: flex;
-            gap: 10px;
-        }
-        .search-box input {
-            flex: 1;
-            padding: 8px 12px;
-            border-radius: 8px;
-            border: 1px solid #ccc;
-        }
-        .search-box button {
-            padding: 8px 12px;
-            background-color: #8b5e3c;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-
-        .contact-card {
-            background: white;
-            border-radius: 12px;
-            padding: 15px 20px;
-            margin-bottom: 15px;
-            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
-        }
-        .contact-card h3 {
-            margin: 0 0 5px 0;
-            color: #8b5e3c;
-        }
-        .contact-card p {
-            margin: 3px 0;
-        }
-    </style>
+    <link rel="stylesheet" href="{% static 'user_header.css' %}"> 
 </head>
 <body>
 
+<div class="content-wrapper" style="margin-top: 100px;"> 
 
-<body>
+    <div class="welcome-banner">
+        <h1>📞 Therapist Contacts</h1>
+        <p>Find professional help when you need it.</p>
+    </div>
 
-<div style="display:flex; justify-content:flex-end; margin-bottom:20px;">
-    <a href="{% url 'user_dashboard' %}" class="back-btn">🔙 Back to Dashboard</a>
-</div>
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search by name or location...">
+        <button onclick="filterContacts()">Search</button>
+    </div>
 
-<div class="welcome-banner">
-    <h1>📞 Therapist Contacts</h1>
-    <p>Find professional help when you need it.</p>
-</div>
+    <div id="contactsContainer" class="contacts-grid">
+        {% if contacts %}
+            {% for contact in contacts %}
+            <div class="contact-card">
+                <h3>{{ contact.name }}</h3>
+                <p>📞 {{ contact.contact_info }}</p>
+                {% if contact.location %}
+                <p>📍 {{ contact.location }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="text-align:center;">No therapist contacts available.</p>
+        {% endif %}
+    </div>
 
-<!-- Search -->
-<div class="search-box">
-    <input type="text" id="searchInput" placeholder="Search by name or location...">
-    <button onclick="filterContacts()">Search</button>
-</div>
-
-<!-- Therapist Cards -->
-<div id="contactsContainer">
-    {% if contacts %}
-        {% for contact in contacts %}
-        <div class="contact-card">
-            <h3>{{ contact.name }}</h3>
-            <p>📞 {{ contact.contact_info }}</p>
-            {% if contact.location %}
-            <p>📍 {{ contact.location }}</p>
-            {% endif %}
-        </div>
-        {% endfor %}
-    {% else %}
-        <p style="text-align:center;">No therapist contacts available.</p>
-    {% endif %}
 </div>
 
 <script>
+// ... (Keep your filterContacts JS function here) ...
 function filterContacts() {
     const input = document.getElementById('searchInput').value.toLowerCase();
     const cards = document.querySelectorAll('.contact-card');
     cards.forEach(card => {
         const name = card.querySelector('h3').textContent.toLowerCase();
-        const locationElem = card.querySelector('p:nth-of-type(2)');
+        // Targeting the second paragraph element which holds location
+        const locationElem = card.querySelector('p:nth-of-type(2)'); 
         const location = locationElem ? locationElem.textContent.toLowerCase() : '';
         if(name.includes(input) || location.includes(input)) {
             card.style.display = '';

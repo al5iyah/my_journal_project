@@ -7,7 +7,7 @@ urlpatterns = [
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
     path('contact-support/', views.contact_support, name='contact_support'),
-
+    path('about/', views.about_page, name='about'),
     path('admin-dashboard/', views.admin_dashboard, name='admin_dashboard'),
     
     # Admin mood summary
@@ -39,7 +39,8 @@ urlpatterns = [
     path('user-feedback/', views.user_feedback, name='user_feedback'),
     path("therapists/", views.user_therapist_contacts, name="user_therapist_contacts"),
     path('diary-calendar/', views.diary_calendar, name='diary_calendar'),
-
+    path('submit-report/', views.submit_report, name='submit_report'),
+    path('admin-reports/', views.manage_reports, name='manage_reports'),
     # Custom reset password (username + new password, no email)
     path('reset-password/', views.reset_password, name='reset_password'),
 ]

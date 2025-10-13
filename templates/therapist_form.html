@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+
 {% block title %}{{ action }} Therapist{% endblock %}
 
 {% block header_buttons %}
@@ -7,21 +8,23 @@
 {% endblock %}
 
 {% block content %}
-<div class="summary-container">
-    <h2 style="text-align:center; margin-bottom:20px;">{{ action }} Therapist Contact</h2>
+<div class="container">
+    <h1>{{ action }} Therapist Contact</h1>
 
-    <form method="post" style="max-width:500px; margin:auto;">
+    <form method="post">
         {% csrf_token %}
-        <label>Name:</label>
-        <input type="text" name="name" value="{{ therapist.name|default:'' }}" required style="width:100%; padding:8px; margin-bottom:10px;">
+        <label for="name">Name:</label>
+        <input type="text" id="name" name="name" value="{{ therapist.name|default:'' }}" required>
 
-        <label>Contact Info:</label>
-        <input type="text" name="contact_info" value="{{ therapist.contact_info|default:'' }}" required style="width:100%; padding:8px; margin-bottom:10px;">
+        <label for="contact_info">Contact Info:</label>
+        <input type="text" id="contact_info" name="contact_info" value="{{ therapist.contact_info|default:'' }}" required>
 
-        <label>Location (optional):</label>
-        <input type="text" name="location" value="{{ therapist.location|default:'' }}" style="width:100%; padding:8px; margin-bottom:10px;">
+        <label for="location">Location:</label>
+        <input type="text" id="location" name="location" value="{{ therapist.location|default:'' }}">
 
-        <button type="submit" class="header-btn" style="background-color:#4CAF50;">{{ action }}</button>
+        <div class="form-actions">
+            <button type="submit" class="table-btn">{{ action }}</button>
+        </div>
     </form>
 </div>
 {% endblock %}

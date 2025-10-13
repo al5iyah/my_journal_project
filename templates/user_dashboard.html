@@ -4,84 +4,96 @@
 <head>
     <title>User Dashboard</title>
     <link rel="stylesheet" href="{% static 'user_dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'user_header.css' %}">
+    <link rel="stylesheet" href="{% static 'user_sidebar.css' %}"> 
 </head>
 <body>
-<header class="user-header">
-    <div class="logo">
-        <a href="{% url 'user_dashboard' %}">My Digital Diary</a>
+
+{% include 'user_header.html' with header_type='dashboard' %}
+
+<aside class="sidebar-container">
+    <ul>
+        <li><a href="{% url 'user_dashboard' %}"> ⌂ <span class="sidebar-text">Dashboard</span></a></li>
+        <li><a href="{% url 'diary_entries' %}">📝 <span class="sidebar-text">My Diary</span></a></li>
+        <li><a href="{% url 'mood_summary' %}">📊 <span class="sidebar-text">Mood Summary</span></a></li>
+        <li><a href="{% url 'user_feedback' %}">💡 <span class="sidebar-text">Tips & Feedback</span></a></li>
+        <li><a href="{% url 'user_therapist_contacts' %}">📞 <span class="sidebar-text">Therapist Contacts</span></a></li>
+        <li><a href="{% url 'diary_calendar' %}">📅 <span class="sidebar-text">Diary Calendar</span></a></li>
+        <li><a href="{% url 'logout' %}">⏻  <span class="sidebar-text">Logout</span></a></li>
+    </ul>
+</aside>
+
+<div class="main-wrapper">
+
+    <div class="welcome-banner">
+        <h1>👋 Welcome back, {{ request.user.username }}!</h1>
     </div>
 
-    <nav class="nav-links">
-        <a href="{% url 'user_dashboard' %}" class="{% if request.path == '/user-dashboard/' %}active{% endif %}">Home</a>
-        <a href="{% url 'diary_entries' %}" class="{% if request.path == '/diary/' %}active{% endif %}">Diary</a>
-        <a href="{% url 'mood_summary' %}" class="{% if request.path == '/mood-summary/' %}active{% endif %}">Mood Summary</a>
-        <a href="{% url 'user_feedback' %}" class="{% if request.path == '/user_feedback/' %}active{% endif %}">Feedback</a>
-        <a href="{% url 'contact_support' %}" class="{% if request.path == '/contact-support/' %}active{% endif %}">Contact</a>
-        <a class="logout-btn" href="{% url 'logout' %}">Logout</a>
-    </nav>
-</header>
-
-<div class="welcome-banner">
-    <h1>👋 Welcome back, {{ request.user.username }}!</h1>
-</div>
-
-<div class="cards">
-    <div class="card">
-        <h2>📝 My Diary</h2>
-        <p>View, add, and manage your diary entries.</p>
-        <a href="{% url 'diary_entries' %}">Go to Diary</a>
+    <div class="cards">
+        <div class="card">
+            <h2>📝 My Diary</h2>
+            <p>View, add, and manage your diary entries.</p>
+            <a href="{% url 'diary_entries' %}">Go to Diary</a>
+        </div>
+        <div class="card">
+            <h2>📊 Mood Summary</h2>
+            <p>Check your mood trends and weekly/monthly summaries.</p>
+            <a href="{% url 'mood_summary' %}">View Summary</a>
+        </div>
+        <div class="card">
+            <h2>💡 Tips & Feedback</h2>
+            <p>Get daily tips and personalized feedback based on your mood.</p>
+            <a href="{% url 'user_feedback' %}">View Feedback</a>
+        </div>
+        <div class="card">
+            <h2>📞 Therapist Contacts</h2>
+            <p>Access professional therapist contacts if needed.</p>
+            <a href="{% url 'user_therapist_contacts' %}">View Contacts</a>
+        </div>
+        <div class="card">
+            <h2>📅 Diary Calendar</h2>
+            <p>See which days you wrote your diary and track your streaks.</p>
+            <a href="{% url 'diary_calendar' %}">View Calendar</a>
+        </div>
     </div>
 
-    <div class="card">
-        <h2>📊 Mood Summary</h2>
-        <p>Check your mood trends and weekly/monthly summaries.</p>
-        <a href="{% url 'mood_summary' %}">View Summary</a>
-    </div>
+    <h2 class="section-title">🖊️ Recent Diary Entries</h2>
+    <table class="entries-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Content</th>
+                <th>Mood</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in recent_entries %}
+            <tr>
+                <td>{{ entry.created_at|date:"d M Y" }}</td>
+                <td>{{ entry.content|truncatechars:50 }}</td>
+                <td class="{{ entry.mood }}">{{ entry.mood|capfirst }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3">No recent entries yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 
-    <div class="card">
-        <h2>💡 Tips & Feedback</h2>
-        <p>Get daily tips and personalized feedback based on your mood.</p>
-        <a href="{% url 'user_feedback' %}">View Feedback</a>
-    </div>
+</div> <script>
+document.addEventListener('DOMContentLoaded', function() {
+    const sidebar = document.querySelector('.sidebar-container');
+    const mainWrapper = document.querySelector('.main-wrapper');
+    const toggleBtn = document.getElementById('sidebar-toggle');
 
-    <div class="card">
-        <h2>📞 Therapist Contacts</h2>
-        <p>Access professional therapist contacts if needed.</p>
-        <a href="{% url 'user_therapist_contacts' %}">View Contacts</a>
-    </div>
-
-    <div class="card">
-    <h2>📅 Diary Calendar</h2>
-    <p>See which days you wrote your diary and track your streaks.</p>
-    <a href="{% url 'diary_calendar' %}">View Calendar</a>
-</div>
-
-</div>
-
-<!-- Recent Entries Table -->
-<h2 class="section-title">🖊️ Recent Diary Entries</h2>
-<table class="entries-table">
-    <thead>
-        <tr>
-            <th>Date</th>
-            <th>Content</th>
-            <th>Mood</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for entry in recent_entries %}
-        <tr>
-            <td>{{ entry.created_at|date:"d M Y" }}</td>
-            <td>{{ entry.content|truncatechars:50 }}</td>
-            <td class="{{ entry.mood }}">{{ entry.mood|capfirst }}</td>
-        </tr>
-        {% empty %}
-        <tr>
-            <td colspan="3">No recent entries yet.</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
-
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            mainWrapper.classList.toggle('collapsed');
+        });
+    }
+});
+</script>
 </body>
 </html>

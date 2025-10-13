@@ -1,23 +1,21 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Registered Users{% endblock %}
 
-{% block header_buttons %}
-<a href="{% url 'admin_dashboard' %}" class="header-btn">⬅ Back to Dashboard</a>
-<a href="{% url 'logout' %}" class="header-btn">Logout</a>
-{% endblock %}
-
 {% block content %}
 <div class="container">
-    <h1>👥 Registered Users</h1>
-
-    <!-- Search form -->
-    <form method="GET" class="search-form">
-        <input type="text" name="q" placeholder="Search users..." value="{{ request.GET.q }}">
-        <button type="submit">🔍 Search</button>
-    </form>
-
-    <!-- Users table -->
+    
+    <div class="list-header-flex">
+        <h1>👥 Registered Users</h1>
+        
+        <form method="GET" class="search-form-header">
+            <input type="text" name="q" placeholder="Search users by name or email..." value="{{ request.GET.q }}">
+            <button type="submit" class="table-btn">🔍 Search</button>
+        </form>
+    </div>
+    
+   
     <table>
         <thead>
             <tr>
@@ -38,9 +36,19 @@
                         {% endif %}
                     </td>
                     <td>{{ user.email }}</td>
-                    <td>{{ user.role }}</td>
-                    <td>{{ user.date_joined }}</td>
+                    <td>
+                        {% if user.role == 'admin' %}
+                             <span class="admin-badge">ADMIN</span>
+                        {% else %}
+                             <span class="user-role-badge">{{ user.role|upper }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ user.date_joined|date:"M d, Y" }}</td>
                 </tr>
+            {% empty %}
+             <tr>
+                <td colspan="4" class="empty-row">No users found matching your criteria.</td>
+            </tr>
             {% endfor %}
         </tbody>
     </table>

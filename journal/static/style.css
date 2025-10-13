@@ -64,8 +64,8 @@ footer {
 
 /* Apply a diary-like background */
 /* ===============================
-   Register Page - Diary Theme
-   =============================== */
+    Register Page - Diary Theme
+    =============================== */
 .register-container {
     max-width: 450px;
     margin: 50px auto;
@@ -143,8 +143,6 @@ footer {
 }
 
 
-
-
 /*registeredusers*/
 
 .styled-table {
@@ -202,6 +200,7 @@ footer {
 .home-header {
     text-align: center;
     padding: 60px 20px 50px 20px;
+    /* Note: This block was originally defined inside home.html with inline styles which is why it appeared compressed/unresponsive in the final attempt. */
     background: 
         linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.55)),
         url("{% static 'diary_img.jpg' %}") no-repeat center center;
@@ -316,5 +315,3 @@ footer {
         margin: 40px 10px;
     }
 }
-
-/* Optional: Add fade-in animation on scroll (requires small JS) */

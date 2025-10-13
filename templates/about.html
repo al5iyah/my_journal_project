@@ -1,0 +1,40 @@
+{% load static %}
+{% include 'user_header.html' with header_type='info' %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>About Us</title>
+    <link rel="stylesheet" href="{% static 'user_header.css' %}">
+    <link rel="stylesheet" href="{% static 'user_dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'user_sidebar.css' %}">
+    </head>
+<body>
+
+<div class="about-page-content"> 
+    <h1>About</h1>
+
+    <div class="about-grid">
+        <div class="card">
+            <h2>Our Mission</h2>
+            <p>To help you track your emotions, reflect on your thoughts, and promote mental well-being in a safe, private space.</p>
+        </div>
+
+        <div class="card card-features">
+            <h2>Our Features</h2>
+            <ul>
+                <li>Write daily diary entries</li>
+                <li>Track mood trends</li>
+                <li>Get AI-based feedback</li>
+                <li>Access therapist contacts when needed</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>Why Choose Us?</h2>
+            <p>We prioritize privacy and simplicity. Your entries are personal and secure. Our design is intuitive, making journaling a pleasant experience.</p>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

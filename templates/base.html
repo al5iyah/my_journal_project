@@ -5,10 +5,13 @@
     <meta charset="UTF-8">
     <title>{% block title %}Admin Panel{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'admin_dashboard.css' %}">
+    {% if request.resolver_match.view_name == 'admin_mood_summary' %}
+    <link rel="stylesheet" href="{% static 'admin_mood_summary.css' %}">
+    {% endif %}
 </head>
 <body>
-    <!-- Header bar (common to all pages) -->
     <header class="admin-header">
+        <button id="sidebar-toggle" class="header-btn">☰</button>
         <h2>Admin Dashboard</h2>
         <div class="header-buttons">
             {% block header_buttons %}
@@ -17,9 +20,45 @@
         </div>
     </header>
 
-    <!-- Main content -->
-    <div class="dashboard-container">
-        {% block content %}{% endblock %}
-    </div>
+    <aside class="sidebar">
+        <h2><span class="sidebar-text">Admin Panel</span></h2>
+        <ul>
+            <li><a href="{% url 'admin_dashboard' %}" class="{% if request.resolver_match.view_name == 'admin_dashboard' %}active{% endif %}">⌂ <span class="sidebar-text">Dashboard</span></a></li>
+            <li><a href="{% url 'admin_users_list' %}" class="{% if request.resolver_match.view_name == 'admin_users_list' %}active{% endif %}">👥 <span class="sidebar-text">Users</span></a></li>
+            <li><a href="{% url 'manage_feedback' %}" class="{% if 'feedback' in request.resolver_match.view_name %}active{% endif %}">💬 <span class="sidebar-text">Feedback</span></a></li>
+            <li><a href="{% url 'manage_therapists' %}" class="{% if 'therapists' in request.resolver_match.view_name %}active{% endif %}">🩺 <span class="sidebar-text">Therapists</span></a></li>
+            <li><a href="{% url 'admin_mood_summary' %}" class="{% if request.resolver_match.view_name == 'admin_mood_summary' %}active{% endif %}">📊 <span class="sidebar-text">Mood Summary</span></a></li>
+            <li><a href="{% url 'manage_reports' %}">📢 <span class="sidebar-text">User Reports</span></a></li>
+            <li><a href="{% url 'logout' %}">⏻ <span class="sidebar-text">Logout</span></a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const sidebar = document.querySelector('.sidebar');
+        const mainContent = document.querySelector('.main-content');
+        const toggleBtn = document.getElementById('sidebar-toggle');
+
+        // Load state from localStorage
+        if(localStorage.getItem('sidebarCollapsed') === 'true') {
+            sidebar.classList.add('collapsed');
+            mainContent.classList.add('collapsed');
+        }
+
+        // Toggle sidebar on button click
+        toggleBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('collapsed');
+
+            // Save state to localStorage
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+        });
+    });
+    </script>
 </body>
 </html>

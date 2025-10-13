@@ -1,0 +1,83 @@
+/* ================= SIDEBAR THEME VARIABLES ================= */
+:root {
+    --sidebar-bg: #fffdf6; /* Creamy White/Paper */
+    --sidebar-border: #d3c2a6; /* Soft border color */
+    --sidebar-link-hover-bg: #f3e9d8; /* Light tan hover */
+    --sidebar-link-color: #5e4630; /* Dark Sepia text */
+    --sidebar-width: 200px;
+    --sidebar-collapsed-width: 60px;
+    --header-height: 80px;
+}
+
+/* ================= SIDEBAR STRUCTURE ================= */
+.sidebar-container {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    width: var(--sidebar-width);
+    height: calc(100% - var(--header-height));
+    background-color: var(--sidebar-bg);
+    padding: 20px 0;
+    transition: width 0.3s ease;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    z-index: 900;
+    border-right: 1px solid var(--sidebar-border); /* Subtle separation line */
+}
+
+.sidebar-container.collapsed {
+    width: var(--sidebar-collapsed-width);
+}
+
+.sidebar-container ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar-container a {
+    color: var(--sidebar-link-color);
+    text-decoration: none;
+    font-weight: 500;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: background 0.3s, padding 0.3s;
+}
+
+.sidebar-container a:hover {
+    background-color: var(--sidebar-link-hover-bg);
+    font-weight: 600;
+}
+
+/* Collapse styling */
+.sidebar-container.collapsed a {
+    justify-content: center;
+    padding: 12px 0;
+}
+
+.sidebar-container .sidebar-text {
+    transition: opacity 0.3s ease, width 0.3s ease;
+    white-space: nowrap;
+}
+
+.sidebar-container.collapsed .sidebar-text {
+    opacity: 0;
+    width: 0;
+    overflow: hidden;
+}
+
+/* ================= MAIN CONTENT ADJUSTMENT ================= */
+
+.main-wrapper {
+    /* Pushes content right to clear the sidebar */
+    margin-left: var(--sidebar-width); 
+    padding: 20px;
+    padding-top: 20px; 
+    transition: margin-left 0.3s ease;
+}
+
+.main-wrapper.collapsed {
+    /* Adjust margin when sidebar collapses */
+    margin-left: var(--sidebar-collapsed-width); 
+}

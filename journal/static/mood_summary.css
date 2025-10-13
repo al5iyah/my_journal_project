@@ -5,29 +5,8 @@ body {
     padding: 20px;
 }
 
-.user-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: #8b5e3c;
-    color: white;
-    padding: 20px;
-    border-radius: 10px;
-    margin-bottom: 20px;
-}
 
-.user-header h2 {
-    margin: 0;
-}
 
-.header-link {
-    color: white;
-    text-decoration: none;
-    font-weight: 500;
-    background-color: #6c63ff;
-    padding: 8px 14px;
-    border-radius: 8px;
-}
 
 .summary-container {
     max-width: 900px;
@@ -46,7 +25,7 @@ body {
 }
 
 .nav-btn {
-    background-color: #6c63ff;
+    background-color: #775a5a;
     color: white;
     text-decoration: none;
     padding: 8px 14px;
@@ -94,32 +73,3 @@ canvas {
     margin-bottom: 20px;
 }
 
-.admin-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: #8b5e3c;
-    color: white;
-    padding: 15px 20px;
-    border-radius: 10px;
-    margin-bottom: 20px;
-}
-
-.header-left h2 {
-    margin: 0;
-    font-size: 20px;
-}
-
-.header-right a.back-dashboard {
-    text-decoration: none;
-    color: white;
-    background-color: #6c63ff;
-    padding: 8px 14px;
-    border-radius: 8px;
-    font-weight: 500;
-    transition: 0.2s;
-}
-
-.header-right a.back-dashboard:hover {
-    background-color: #5a4bdb;
-}

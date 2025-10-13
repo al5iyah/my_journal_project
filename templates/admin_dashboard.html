@@ -1,27 +1,57 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+{% load static %}
 
 {% block title %}Admin Dashboard{% endblock %}
 
 {% block content %}
-<div class="dashboard-grid">
-    <a href="{% url 'admin_users_list' %}" class="card">
-        <h3>👥 View Users</h3>
-        <p>See all registered users</p>
-    </a>
-    <a href="{% url 'manage_feedback' %}" class="card">
-        <h3>💬 Manage Feedback</h3>
-        <p>Edit or remove feedback messages</p>
-    </a>
-    <a href="{% url 'manage_therapists' %}" class="card">
-    <h3>🩺 Manage Therapist Contacts</h3>
-    <p>Update therapist details</p>
-</a>
+<div class="overview-section">
+    <h1>Welcome, Admin!</h1>
+    <p>Here’s an overview of your Digital Diary platform.</p>
 
-    <a href="{% url 'admin_mood_summary' %}" class="card">
-    <h3>📊 View Mood Summaries</h3>
-    <p>Track mood trends of all users</p>
-</a>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h2>👥 Users</h2>
+            <p>{{ total_users }}</p>
+            <a href="{% url 'admin_users_list' %}" class="view-link">View Users</a>
+        </div>
 
+        <div class="stat-card">
+            <h2>💬 Feedback Messages</h2>
+            <p>{{ total_feedback }}</p>
+            <a href="{% url 'manage_feedback' %}" class="view-link">Manage Feedback</a>
+        </div>
 
+        <div class="stat-card">
+            <h2>🩺 Therapists</h2>
+            <p>{{ total_therapists }}</p>
+            <a href="{% url 'manage_therapists' %}" class="view-link">View Therapists</a>
+        </div>
+
+        <div class="stat-card">
+            <h2>📓 Diary Entries</h2>
+            <p>{{ total_diaries }}</p>
+        </div>
+    </div>
+</div>
+
+<div class="features-section">
+    <h2>Platform Insights</h2>
+    <p>The Digital Diary helps users express emotions safely while allowing admins to monitor platform well-being trends.</p>
+
+    <div class="features-grid">
+        <div class="feature-card">
+            <h3>📈 Mood Trends</h3>
+            <p>Track user mood patterns to ensure mental health support is provided in time.</p>
+        </div>
+        <div class="feature-card">
+            <h3>🧠 AI Sentiment</h3>
+            <p>Our AI model analyzes moods in real time for instant feedback.</p>
+        </div>
+        <div class="feature-card">
+            <h3>🔒 Privacy First</h3>
+            <p>User diary entries remain completely private — admins see only analytics.</p>
+        </div>
+    </div>
 </div>
 {% endblock %}
+

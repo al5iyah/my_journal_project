@@ -1,0 +1,41 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Submit Report/Feedback</title>
+    <link rel="stylesheet" href="{% static 'user_dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'user_header.css' %}">
+</head>
+<body>
+
+    {% include 'user_header.html' with header_type='info' %}
+
+    <div class="report-wrapper"> 
+        <h1>📢 Submit Feedback/Complaint</h1>
+
+        <form method="post" class="user-report-form">
+            {% csrf_token %}
+
+            <label for="report_type">Type of Report:</label>
+            <select name="report_type" id="report_type" required>
+                <option value="general">General Feedback</option>
+                <option value="suggestion">Suggestion</option>
+                <option value="bug">Bug Report</option>
+                <option value="complaint">Complaint</option>
+            </select>
+
+            <label for="subject">Subject (Brief Summary):</label>
+            <input type="text" id="subject" name="subject" required maxlength="255">
+
+            <label for="message">Detailed Message:</label>
+            <textarea id="message" name="message" rows="6" required></textarea>
+
+            <div class="form-actions">
+                <button type="submit" class="submit-btn">Submit Report</button>
+            </div>
+        </form>
+    </div>
+
+</body>
+</html>

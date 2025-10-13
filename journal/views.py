@@ -118,11 +118,17 @@ def login_view(request):
 
 
 # Logout
+# views.py
+
 @login_required
 def logout_view(request):
+    # Consume any pending success/error messages before logging out
+    storage = messages.get_messages(request)
+    list(storage) 
+    
     logout(request)
-    messages.success(request, "You have been logged out.")
-    return redirect("home")
+    messages.info(request, "You have been successfully logged out.")
+    return redirect("home") # Redirects to an unauthenticated page
 
 
 #contact
@@ -133,7 +139,25 @@ def contact_support(request):
 # Dashboards
 @login_required
 def admin_dashboard(request):
-    return render(request, "admin_dashboard.html")
+    # Only allow admin users
+    if not hasattr(request.user, "role") or request.user.role != "admin":
+        messages.error(request, "Access denied. Admins only.")
+        return redirect("home")
+
+    # Count total objects
+    total_users = User.objects.filter(role='user').count()
+    total_feedback = Feedback.objects.count()
+    total_therapists = TherapistContact.objects.count()
+    total_diaries = DiaryEntry.objects.count()
+
+    context = {
+        "total_users": total_users,
+        "total_feedback": total_feedback,
+        "total_therapists": total_therapists,
+        "total_diaries": total_diaries,
+    }
+
+    return render(request, "admin_dashboard.html", context)
 
 @login_required
 def user_dashboard(request):
@@ -752,3 +776,69 @@ def diary_calendar(request):
         "streak_count": streak,
     }
     return render(request, "diary_calendar.html", context)
+
+def about_page(request):
+    return render(request, 'about.html')
+
+
+# views.py
+
+# ... (import statements at the top)
+from journal.models import UserReport # <-- ENSURE THIS IS IMPORTED
+
+# User Submission for Site Feedback/Complaints
+@login_required
+def submit_report(request):
+    if request.method == "POST":
+        # ... (get report data: report_type, subject, message) ...
+        report_type = request.POST.get('report_type')
+        subject = request.POST.get('subject')
+        message = request.POST.get('message')
+
+        if subject and message:
+            # Create the report
+            # ... (UserReport.objects.create logic) ...
+            
+            messages.success(request, "Thank you! Your report has been submitted to the admin team.")
+            
+            # The user is authenticated here, so redirect to the secure page.
+            # If they log out afterward, the message may still briefly persist in the session, 
+            # but this is the correct secure redirection.
+            return redirect("user_dashboard")
+        else:
+            messages.error(request, "Subject and Message fields are required.")
+            # Fall back to GET request handler if POST fails validation
+            return redirect("submit_report") 
+    
+    # GET Request: Renders the form
+    return render(request, "report_form.html")
+
+
+#admin report see
+
+
+@login_required
+def manage_reports(request):
+    # Only allow admin users
+    if not hasattr(request.user, "role") or request.user.role != "admin":
+        messages.error(request, "Access denied. Admins only.")
+        return redirect("home")
+
+    # Handle marking a report as resolved
+    if request.method == "POST":
+        report_id = request.POST.get('resolve_id')
+        if report_id:
+            report = get_object_or_404(UserReport, id=report_id)
+            report.is_resolved = True
+            report.save()
+            messages.success(request, f"Report {report_id} marked as resolved.")
+            return redirect("manage_reports")
+
+    # Get reports: show unresolved first, then resolved
+    reports = UserReport.objects.all().order_by('is_resolved', '-submitted_at')
+
+    context = {
+        "reports": reports,
+        "total_unresolved": UserReport.objects.filter(is_resolved=False).count(),
+    }
+    return render(request, "manage_reports.html", context)

@@ -6,31 +6,6 @@ body {
     padding: 0;
 }
 
-.calendar-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: #93693c;
-    color: white;
-    padding: 15px 25px;
-}
-
-.calendar-header h1 {
-    font-size: 1.8em;
-    margin: 0;
-}
-
-.back-btn {
-    background: white;
-    color: #93693c;
-    padding: 8px 14px;
-    border-radius: 8px;
-    text-decoration: none;
-    font-weight: 600;
-    transition: all 0.3s ease;
-}
-.back-btn:hover { background-color: #e8d9c3; }
-
 .calendar-controls {
     display: flex;
     justify-content: space-between;
@@ -103,3 +78,10 @@ form select, .go-btn {
 .day.positive { background-color: #c7f9cc; }
 .day.neutral { background-color: #fff7ae; }
 .day.negative { background-color: #f9c0c0; }
+
+
+.calendar-header h1 {
+    text-align: center;
+    width: 100%;
+    margin: 0 auto;
+}

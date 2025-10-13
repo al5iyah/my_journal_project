@@ -1,0 +1,113 @@
+
+:root {
+    --header-bg-start: #a67c52;
+    --header-bg-end: #93693c;
+    --header-height: 80px; /* Standardized height */
+}
+
+/* Base Body Style (to handle sticky header spacing) */
+body {
+    padding-top: var(--header-height); /* Ensure content clears the fixed header */
+    margin: 0;
+}
+
+/* Header */
+.user-header {
+    position: fixed; /* Changed from sticky for reliable behavior */
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--header-height);
+    z-index: 1000;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 30px; /* Reduced vertical padding */
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, var(--header-bg-start), var(--header-bg-end));
+    color: white;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    box-sizing: border-box;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+/* Logo */
+.user-header .logo a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 22px;
+}
+
+/* user_header.css */
+
+/* Logout button (used for all right-side links) */
+.logout-btn {
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 20px;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    background-color: rgba(255, 255, 255, 0.1);
+    
+    /* FIX: Explicitly set text color to white */
+    color: white !important; 
+    text-decoration: none !important; /* Ensure no residual underline */
+}
+
+/* We also need to set the color for the hover state */
+.logout-btn:hover {
+    background-color: rgba(255,255,255,0.3);
+    transform: translateY(-1px);
+    /* Ensure text stays white on hover */
+    color: white !important; 
+}
+
+/* Toggle Button (Sidebar Control) */
+.header-toggle-btn {
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    color: white;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    line-height: 1;
+    transition: all 0.3s ease;
+}
+
+.header-toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* ================= USER HEADER NAVIGATION LINKS AESTHETICS ================= */
+.nav-links {
+    display: flex;
+    gap: 20px; /* Space between links */
+    align-items: center;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.user-header .nav-links a {
+    color: white;
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 15px; /* Aesthetic rounded shape */
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border: 1px solid transparent; /* Prepare for subtle hover border */
+}
+
+.user-header .nav-links a:hover {
+    /* Subtle hover effect for the aesthetic theme */
+    background-color: rgba(255,255,255,0.15);
+    border-color: rgba(255,255,255,0.3);
+    transform: translateY(-1px);
+}

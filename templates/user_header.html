@@ -1,0 +1,34 @@
+{% load static %}
+<header class="user-header">
+    
+    <div class="header-left">
+        {% if header_type == 'dashboard' %}
+        <button id="sidebar-toggle" class="header-toggle-btn">
+            ☰
+        </button>
+        {% endif %}
+        <div class="logo">
+            <a href="{% url 'user_dashboard' %}">My Digital Diary</a>
+        </div>
+    </div>
+
+    <nav class="nav-links">
+        {% if header_type == 'info' or header_type == 'dashboard' %}
+            <a href="{% url 'user_dashboard' %}">Home</a>
+            <a href="{% url 'about' %}">About</a>
+            <a href="{% url 'contact_support' %}">Contact</a>
+            <a href="{% url 'submit_report' %}">Submit Feedback</a>
+        {% endif %}
+    </nav>
+    
+    <div class="header-right">
+        
+        {% if header_type == 'dashboard' or header_type == 'info' %}
+            <a href="{% url 'logout' %}" class="logout-btn">Logout</a>
+
+        {% elif header_type == 'back' %}
+            <a href="{% url 'user_dashboard' %}" class="logout-btn back-dashboard">🔙 Dashboard</a>
+            
+        {% endif %}
+    </div>
+</header>

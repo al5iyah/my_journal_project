@@ -1,19 +1,14 @@
 {% extends 'base.html' %}
-{% block title %}Admin Mood Summary{% endblock %}
+{% load static %}
 
-{% block header_buttons %}
-<a href="{% url 'admin_dashboard' %}" class="header-btn">⬅ Back to Dashboard</a>
-<a href="{% url 'logout' %}" class="header-btn">Logout</a>
-{% endblock %}
+{% block title %}Admin Mood Summary{% endblock %}
 
 {% block content %}
 <div class="summary-container">
 
-    <!-- Heading -->
-    <h2 style="text-align:center; margin-bottom:20px;">📊 Mood Summary</h2>
+    <h2 style="text-align:center;">📊 Mood Summary</h2>
 
-    <!-- User/Month/Year Selector Form -->
-    <form id="userMonthForm" method="get" style="margin-bottom: 20px;">
+    <form id="userMonthForm" method="get">
         <label for="userSelect">Select User:</label>
         <select id="userSelect" name="user_id" onchange="this.form.submit()">
             <option value="">-- Select User --</option>
@@ -44,25 +39,38 @@
     <hr>
 
     {% if target_user %}
-        <h3>Mood Summary for {{ target_user.username }} - {{ month_name }} {{ year }}</h3>
+        <h3>Summary for {{ target_user.username }} - {{ month_name }} {{ year }}</h3>
 
-        <ul>
-            <li>Positive: {{ positive_count|default:0 }}</li>
-            <li>Neutral: {{ neutral_count|default:0 }}</li>
-            <li>Negative: {{ negative_count|default:0 }}</li>
+        <ul class="mood-data-list">
+            <li>Positive: <span class="positive-count">{{ positive_count|default:0 }}</span></li>
+            <li>Neutral: <span class="neutral-count">{{ neutral_count|default:0 }}</span></li>
+            <li>Negative: <span class="negative-count">{{ negative_count|default:0 }}</span></li>
         </ul>
+        
+        <p class="insight-paragraph">{{ mood_insight }}</p>
 
-        <p>{{ mood_insight }}</p>
-
-        <!-- Mood Graph -->
         <div style="width: 300px; margin: 20px auto;">
             <canvas id="moodChart"></canvas>
         </div>
 
-        <!-- Chart.js -->
         <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
         <script>
             const ctx = document.getElementById('moodChart').getContext('2d');
+            
+            // Define colors matching the standard mood convention: 
+            // Green -> Positive, Yellow/Orange -> Neutral, Red -> Negative
+            const moodColors = {
+                positive: 'rgba(46, 204, 113, 0.9)', // Green
+                neutral: 'rgba(241, 196, 15, 0.9)', // Yellow/Orange
+                negative: 'rgba(231, 76, 60, 0.9)', // Red
+            };
+            
+            const moodBorders = {
+                positive: 'rgba(46, 204, 113, 1)',
+                neutral: 'rgba(241, 196, 15, 1)',
+                negative: 'rgba(231, 76, 60, 1)',
+            };
+
             const data = {
                 labels: ['Positive', 'Neutral', 'Negative'],
                 datasets: [{
@@ -73,14 +81,14 @@
                         {{ negative_count|default:0 }}
                     ],
                     backgroundColor: [
-                        'rgba(0, 200, 0, 0.7)',      // Green for Positive
-                        'rgba(255, 206, 86, 0.7)',   // Yellow for Neutral
-                        'rgba(255, 0, 0, 0.7)'       // Red for Negative
+                        moodColors.positive,
+                        moodColors.neutral,
+                        moodColors.negative
                     ],
                     borderColor: [
-                        'rgba(0, 200, 0, 1)',
-                        'rgba(255, 206, 86, 1)',
-                        'rgba(255, 0, 0, 1)'
+                        moodBorders.positive,
+                        moodBorders.neutral,
+                        moodBorders.negative
                     ],
                     borderWidth: 1
                 }]
@@ -92,7 +100,12 @@
                 options: {
                     responsive: true,
                     plugins: {
-                        legend: { position: 'bottom' },
+                        legend: { 
+                            position: 'bottom',
+                            labels: {
+                                color: 'var(--text-dark)' 
+                            }
+                        },
                         tooltip: {
                             callbacks: {
                                 label: function(context) {
@@ -105,7 +118,7 @@
             });
         </script>
     {% else %}
-        <p>Please select a user from above to view the mood summary.</p>
+        <p style="text-align:center; color: var(--secondary-color);">Please select a user from above to view the mood summary.</p>
     {% endif %}
 
 </div>

@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Manage User Reports{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>📝 User Reports & Site Feedback ({{ total_unresolved }} Unresolved)</h1>
+
+    {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Type</th>
+                <th>User</th>
+                <th>Subject</th>
+                <th>Submitted</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for report in reports %}
+            <tr class="{% if report.is_resolved %}resolved-row{% endif %}">
+                <td>{{ report.id }}</td>
+                <td>{{ report.report_type|title }}</td>
+                <td>{{ report.user.username }}</td>
+                <td>{{ report.subject }}</td>
+                <td>{{ report.submitted_at|date:"M d, H:i" }}</td>
+                <td>
+                    {% if report.is_resolved %}
+                        <span style="color: green;">Resolved</span>
+                    {% else %}
+                        <span style="color: orange;">Pending</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if not report.is_resolved %}
+                        <form method="post" style="display:inline;" onsubmit="return confirm('Mark this report as RESOLVED?');">
+                            {% csrf_token %}
+                            <input type="hidden" name="resolve_id" value="{{ report.id }}">
+                            <button type="submit" class="table-btn">✅ Resolve</button>
+                        </form>
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+            </tr>
+            <tr class="detail-row {% if report.is_resolved %}resolved-detail{% endif %}">
+                <td colspan="7">
+                    <strong>Message:</strong> {{ report.message|linebreaksbr }}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" class="empty-row">No reports have been submitted.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+/* Add specific CSS styles for visual clarity within the admin dashboard */
+.resolved-row { background-color: #f0fff0 !important; opacity: 0.7; }
+.detail-row td { font-size: 0.9em; background-color: #fff8f0; }
+.detail-row.resolved-detail td { background-color: #e6ffe6; }
+</style>
+{% endblock %}

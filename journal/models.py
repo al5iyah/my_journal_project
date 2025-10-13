@@ -77,3 +77,23 @@ class TherapistContact(models.Model):
 
     def __str__(self):
         return f"{self.name} - {self.contact_info}"
+    
+    
+# ---------------- User Report/Complaint ----------------
+class UserReport(models.Model):
+    REPORT_TYPE_CHOICES = (
+        ('bug', 'Bug Report'),
+        ('suggestion', 'Suggestion'),
+        ('complaint', 'Complaint'),
+        ('general', 'General Feedback'),
+    )
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, help_text="The user who submitted the report.")
+    report_type = models.CharField(max_length=20, choices=REPORT_TYPE_CHOICES, default='general')
+    subject = models.CharField(max_length=255, help_text="A brief summary of the report.")
+    message = models.TextField(help_text="Detailed description of the issue or feedback.")
+    submitted_at = models.DateTimeField(auto_now_add=True)
+    is_resolved = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"[{self.report_type.upper()}] by {self.user.username} on {self.submitted_at.date()}"
