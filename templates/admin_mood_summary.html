@@ -42,9 +42,9 @@
         <h3>Summary for {{ target_user.username }} - {{ month_name }} {{ year }}</h3>
 
         <ul class="mood-data-list">
-            <li>Positive: <span class="positive-count">{{ positive_count|default:0 }}</span></li>
-            <li>Neutral: <span class="neutral-count">{{ neutral_count|default:0 }}</span></li>
-            <li>Negative: <span class="negative-count">{{ negative_count|default:0 }}</span></li>
+            <li>Happy: <span class="happy-count">{{ happy_count|default:0 }}</span></li>
+            <li>Normal: <span class="normal-count">{{ normal_count|default:0 }}</span></li>
+            <li>Gloomy: <span class="gloomy-count">{{ gloomy_count|default:0 }}</span></li>
         </ul>
         
         <p class="insight-paragraph">{{ mood_insight }}</p>
@@ -57,38 +57,36 @@
         <script>
             const ctx = document.getElementById('moodChart').getContext('2d');
             
-            // Define colors matching the standard mood convention: 
-            // Green -> Positive, Yellow/Orange -> Neutral, Red -> Negative
             const moodColors = {
-                positive: 'rgba(46, 204, 113, 0.9)', // Green
-                neutral: 'rgba(241, 196, 15, 0.9)', // Yellow/Orange
-                negative: 'rgba(231, 76, 60, 0.9)', // Red
+                happy: 'rgba(46, 204, 113, 0.9)', // Green
+                normal: 'rgba(241, 196, 15, 0.9)', // Yellow/Orange
+                gloomy: 'rgba(231, 76, 60, 0.9)', // Red
             };
             
             const moodBorders = {
-                positive: 'rgba(46, 204, 113, 1)',
-                neutral: 'rgba(241, 196, 15, 1)',
-                negative: 'rgba(231, 76, 60, 1)',
+                happy: 'rgba(46, 204, 113, 1)',
+                normal: 'rgba(241, 196, 15, 1)',
+                gloomy: 'rgba(231, 76, 60, 1)',
             };
 
             const data = {
-                labels: ['Positive', 'Neutral', 'Negative'],
+                labels: ['Happy', 'Normal', 'Gloomy'],
                 datasets: [{
                     label: 'Mood distribution',
                     data: [
-                        {{ positive_count|default:0 }},
-                        {{ neutral_count|default:0 }},
-                        {{ negative_count|default:0 }}
+                        {{ happy_count|default:0 }},
+                        {{ normal_count|default:0 }},
+                        {{ gloomy_count|default:0 }}
                     ],
                     backgroundColor: [
-                        moodColors.positive,
-                        moodColors.neutral,
-                        moodColors.negative
+                        moodColors.happy,
+                        moodColors.normal,
+                        moodColors.gloomy
                     ],
                     borderColor: [
-                        moodBorders.positive,
-                        moodBorders.neutral,
-                        moodBorders.negative
+                        moodBorders.happy,
+                        moodBorders.normal,
+                        moodBorders.gloomy
                     ],
                     borderWidth: 1
                 }]

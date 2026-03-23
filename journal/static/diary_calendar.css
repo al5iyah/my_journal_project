@@ -75,9 +75,9 @@ form select, .go-btn {
 .day.today { border: 2px solid #93693c; }
 .day.inactive { background: transparent; }
 
-.day.positive { background-color: #c7f9cc; }
-.day.neutral { background-color: #fff7ae; }
-.day.negative { background-color: #f9c0c0; }
+.day.happy { background-color: #c7f9cc; }
+.day.normal { background-color: #fff7ae; }
+.day.gloomy { background-color: #f9c0c0; }
 
 
 .calendar-header h1 {

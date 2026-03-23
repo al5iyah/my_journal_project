@@ -35,12 +35,13 @@
         <div class="seek-help-box">
             <h3>⚠️ You’ve had a few tough days</h3>
             <p>It seems you’ve been feeling down for several consecutive entries. Consider seeking help from a professional therapist:</p>
+             <a href="{% url 'user_therapist_contacts' %}" class="therapist-btn">
+                View Therapist Contacts
+            </a>
         </div>
     {% endif %}
 
-    <div class="buttons">
-        <a href="{% url 'user_therapist_contacts' %}" class="btn">📞 Contact Therapist</a>
-    </div>
+    
 </div>
 
 </body>

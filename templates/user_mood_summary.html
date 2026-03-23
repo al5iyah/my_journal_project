@@ -57,9 +57,9 @@ const ctx = document.getElementById('moodChart').getContext('2d');
 new Chart(ctx, {
     type: 'pie',
     data: {
-        labels: ['Positive', 'Neutral', 'Negative'],
+        labels: ['Happy', 'Normal', 'Gloomy'],
         datasets: [{
-            data: [moodData.positive, moodData.neutral, moodData.negative],
+            data: [moodData.happy, moodData.normal, moodData.gloomy],
             backgroundColor: ['#68B984', '#FFD966', '#E57373'],
             borderColor: '#fff',
             borderWidth: 2

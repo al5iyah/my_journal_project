@@ -17,8 +17,8 @@
         <li><a href="{% url 'diary_entries' %}">📝 <span class="sidebar-text">My Diary</span></a></li>
         <li><a href="{% url 'mood_summary' %}">📊 <span class="sidebar-text">Mood Summary</span></a></li>
         <li><a href="{% url 'user_feedback' %}">💡 <span class="sidebar-text">Tips & Feedback</span></a></li>
-        <li><a href="{% url 'user_therapist_contacts' %}">📞 <span class="sidebar-text">Therapist Contacts</span></a></li>
         <li><a href="{% url 'diary_calendar' %}">📅 <span class="sidebar-text">Diary Calendar</span></a></li>
+        <li><a href="{% url 'user_therapist_contacts' %}">📞 <span class="sidebar-text">Therapist Contacts</span></a></li>
         <li><a href="{% url 'logout' %}">⏻  <span class="sidebar-text">Logout</span></a></li>
     </ul>
 </aside>
@@ -45,11 +45,12 @@
             <p>Get daily tips and personalized feedback based on your mood.</p>
             <a href="{% url 'user_feedback' %}">View Feedback</a>
         </div>
+        <!--
         <div class="card">
             <h2>📞 Therapist Contacts</h2>
             <p>Access professional therapist contacts if needed.</p>
             <a href="{% url 'user_therapist_contacts' %}">View Contacts</a>
-        </div>
+        </div> -->
         <div class="card">
             <h2>📅 Diary Calendar</h2>
             <p>See which days you wrote your diary and track your streaks.</p>

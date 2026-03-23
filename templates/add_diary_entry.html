@@ -4,6 +4,41 @@
 <head>
     <title>Add New Diary Entry</title>
     <link rel="stylesheet" href="{% static 'user_dashboard.css' %}">
+    <style>
+        /* Loader Styling */
+        #loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(3px);
+            z-index: 9999;
+            text-align: center;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        #loading-overlay.active {
+            display: flex;
+        }
+
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
 </head>
 <body>
 
@@ -22,35 +57,53 @@
     </div>
 </div>
 
+<!-- Hidden loader -->
+<div id="loading-overlay">
+  <div class="spinner"></div>
+  <p>Analyzing your mood...</p>
+</div>
+
 <script>
-document.getElementById('diary-form').addEventListener('submit', async function(e) {
-    e.preventDefault();
+document.addEventListener("DOMContentLoaded", function() {
+    const form = document.getElementById("diary-form");
+    const overlay = document.getElementById("loading-overlay");
 
-    const content = document.getElementById('content').value.trim();
-    if (!content) {
-        alert("Diary entry cannot be empty!");
-        return;
-    }
+    form.addEventListener("submit", async function(e) {
+        e.preventDefault();
 
-    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        const content = document.getElementById("content").value.trim();
+        if (!content) {
+            alert("Diary entry cannot be empty!");
+            return;
+        }
 
-    const response = await fetch("{% url 'add_diary_entry' %}", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "X-CSRFToken": csrfToken
-        },
-        body: JSON.stringify({ content })
+        overlay.classList.add("active");
+
+        const csrfToken = document.querySelector("[name=csrfmiddlewaretoken]").value;
+
+        try {
+            const response = await fetch("{% url 'add_diary_entry' %}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfToken
+                },
+                body: JSON.stringify({ content })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                window.location.href = "{% url 'view_diary_entry' entry_id=0 %}".replace('/0/', '/' + data.entry_id + '/');
+            } else {
+                overlay.classList.remove("active");
+                alert(data.error);
+            }
+        } catch (error) {
+            overlay.classList.remove("active");
+            alert("An error occurred. Please try again.");
+        }
     });
-
-    const data = await response.json();
-
-    if (data.success) {
-        // Redirect to view diary entry page
-        window.location.href = "{% url 'view_diary_entry' entry_id=0 %}".replace('/0/', '/' + data.entry_id + '/');
-    } else {
-        alert(data.error);
-    }
 });
 </script>
 

@@ -1,5 +1,4 @@
 {% load static %}
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,6 +9,15 @@
 <body>
     <div class="register-container">
         <h1>Create Your Account</h1>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <p class="alert {{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
         <form method="POST">
             {% csrf_token %}
             <input type="text" name="username" placeholder="Username" required>
@@ -18,11 +26,9 @@
             <input type="password" name="password2" placeholder="Confirm Password" required>
             <button type="submit">Register</button>
         </form>
+
         <p>Already have an account? <a href="{% url 'login' %}">Login here</a></p>
         <p><a href="{% url 'home' %}">← Back to Home</a></p> 
-        {% if error %}
-            <p class="error">{{ error }}</p>
-        {% endif %}
     </div>
 </body>
 </html>

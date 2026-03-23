@@ -44,3 +44,4 @@ urlpatterns = [
     # Custom reset password (username + new password, no email)
     path('reset-password/', views.reset_password, name='reset_password'),
 ]
+

@@ -13,6 +13,13 @@
 
     <div class="report-wrapper"> 
         <h1>📢 Submit Feedback/Complaint</h1>
+        {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+            <div class="message {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+{% endif %}
 
         <form method="post" class="user-report-form">
             {% csrf_token %}
@@ -36,6 +43,54 @@
             </div>
         </form>
     </div>
+<style>
+.messages-container {
+    margin: 15px 0;
+}
+
+.message {
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    font-weight: 500;
+}
+
+.message.success {
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.message.error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const messages = document.querySelectorAll(".message");
+  messages.forEach(msg => {
+    setTimeout(() => msg.style.display = "none", 3000);
+  });
+});
+</script>
+<script>
+document.querySelector('.user-report-form').addEventListener('submit', function (event) {
+    const confirmSubmit = confirm("Are you sure you want to submit this report?");
+    if (!confirmSubmit) {
+        event.preventDefault(); // stop submission
+    }
+});
+</script>
+{% if messages %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    document.querySelector('.user-report-form').reset();
+});
+</script>
+{% endif %}
 
 </body>
 </html>

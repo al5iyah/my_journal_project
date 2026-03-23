@@ -21,25 +21,26 @@ from django.http import JsonResponse
 import random,json,calendar
 from django.urls import reverse
 from datetime import datetime
+from journal.models import UserReport
+
 
 
 
 
 sentiment_analyzer = None
 
+
 def get_sentiment_analyzer():
+    """Load emotion-focused RoBERTa model once"""
     global sentiment_analyzer
     if sentiment_analyzer is None:
         from transformers import pipeline
         sentiment_analyzer = pipeline(
-            "sentiment-analysis",
-            model="cardiffnlp/twitter-roberta-base-sentiment-latest"
+            "text-classification",
+            model="j-hartmann/emotion-english-distilroberta-base",
+            top_k=None
         )
     return sentiment_analyzer
-
-
-
-
 
 
 
@@ -59,7 +60,7 @@ def register_view(request):
         password2 = request.POST.get('password2')
         role = 'user'  # default role
 
-        # Password match check
+        
         if password1 != password2:
             messages.error(request, "Passwords do not match.")
             return redirect("register")
@@ -69,12 +70,12 @@ def register_view(request):
             messages.error(request, "Username must be at least 4 characters.")
             return redirect("register")
 
-        # Check password strength
+        
         if len(password1) < 8 or not re.search(r"[A-Za-z]", password1) or not re.search(r"\d", password1):
             messages.error(request, "Password must be at least 8 characters and contain letters and numbers.")
             return redirect("register")
 
-        # Check for existing username/email
+        
         if User.objects.filter(username=username).exists():
             messages.error(request, "Username already taken.")
             return redirect("register")
@@ -85,7 +86,7 @@ def register_view(request):
         # Create user
         user = User.objects.create_user(username=username, email=email, password=password1, role=role)
         messages.success(request, "Registration successful! You are now logged in.")
-        login(request, user)  # auto-login
+        login(request, user)  
         return redirect("user_dashboard")
 
     return render(request, "register.html")
@@ -93,6 +94,8 @@ def register_view(request):
 
 # Login
 def login_view(request):
+    
+
     if request.user.is_authenticated:
         if hasattr(request.user, "role") and request.user.role == "admin":
             return redirect("admin_dashboard")
@@ -111,18 +114,18 @@ def login_view(request):
             else:
                 return redirect("user_dashboard")
         else:
-            messages.error(request, "Invalid username or password")  # keep this
+            messages.error(request, "Invalid username or password")
             return redirect("login")
 
     return render(request, "login.html")
 
 
+
 # Logout
-# views.py
+
 
 @login_required
 def logout_view(request):
-    # Consume any pending success/error messages before logging out
     storage = messages.get_messages(request)
     list(storage) 
     
@@ -171,13 +174,12 @@ def user_dashboard(request):
     # Get mood-based feedback
     feedback_messages = Feedback.objects.filter(mood_category=last_mood) if last_mood else []
 
-    # Therapist suggestions if user has 3 or more negative entries in last 7 days
     from django.utils import timezone
     from datetime import timedelta
 
     week_ago = timezone.now() - timedelta(days=7)
-    negative_count = DiaryEntry.objects.filter(user=request.user, mood='negative', created_at__gte=week_ago).count()
-    therapist_suggestions = TherapistContact.objects.all() if negative_count >= 3 else []
+    gloomy_count = DiaryEntry.objects.filter(user=request.user, mood='gloomy', created_at__gte=week_ago).count()
+    therapist_suggestions = TherapistContact.objects.all() if gloomy_count >= 3 else []
 
     context = {
         "recent_entries": recent_entries,
@@ -217,47 +219,114 @@ def diary_entries(request):
     return render(request, "diary_entries.html", {"entries": entries})
 
 
+
 @login_required
 def add_diary_entry(request):
-    """
-    Handles both normal POST (redirect) and AJAX POST (JSON response)
-    """
     if request.method == "POST":
-        # Handle AJAX (JSON)
+        
         if request.content_type == "application/json":
             data = json.loads(request.body)
             content = data.get("content", "").strip()
         else:
             content = request.POST.get("content", "").strip()
 
+       
         if not content:
             if request.content_type == "application/json":
                 return JsonResponse({"success": False, "error": "Diary entry cannot be empty!"})
+            messages.error(request, "Diary entry cannot be empty!")
+            return redirect("add_diary_entry")
+
+        try:
+            text_lower = content.lower()
+            words = text_lower.split()
+            mood = None # Initialize mood
+
+            gloomy_keywords = [
+                "depressed", "anxious", "exhausted", "disconnected", "bothering me",
+                "spiraling", "forced", "difficult", "lonely", "awful", "terrible",
+                "worst day", "crying", "cried", "frustrated", "overwhelmed",
+                "not okay", "feeling down", "empty", "hollow", "dread", "guilty"
+            ]
+            if any(phrase in text_lower for phrase in gloomy_keywords):
+                mood = "gloomy"
+
+            if not mood:
+                happy_keywords = [
+                    "happy", "great", "wonderful", "amazing", "fantastic", "excited",
+                    "loved it", "best day", "so much fun", "laughed so much",
+                    "thankful", "grateful", "proud", "hopeful", "inspired"
+                ]
+                if any(phrase in text_lower for phrase in happy_keywords):
+                    mood = "happy"
+
+            if not mood:
+                neutral_keywords = [
+                    "normal day", "average, routine day", "just... okay", "neutral days",
+                    "normal, quiet day", "no big highs or lows", "calm, peaceful day",
+                    "simple, ordinary day", "ordinary day", "average day",
+                    "peaceful day", "calm day", "boring day", "nothing special",
+                    "as usual", "uneventful", "just another day", "routine",
+                    "not sad", "not happy", "neither happy nor sad", "don't feel happy",
+                    "don't feel sad", "not particularly happy", "not particularly sad"
+                ]
+                if any(phrase in text_lower for phrase in neutral_keywords):
+                    mood = "normal"
+
+            if not mood:
+                if (("okay" in words) or ("fine" in words)) and len(words) <= 5:
+                    mood = "normal"
+                elif (("happy" in words) or ("great" in words)) and len(words) <= 5:
+                     mood = "happy"
+                elif (("sad" in words) or ("angry" in words)) and len(words) <= 5:
+                    mood = "gloomy"
+
+            if not mood:
+                classifier = get_sentiment_analyzer()
+                sentences = re.split(r'[.!?—]', content)
+                sentences = [s.strip() for s in sentences if len(s.strip()) > 3]
+
+                if not sentences:
+                    mood = "normal" # Default if no sentences found
+                else:
+                    pos_scores, neg_scores = [], []
+                    for sentence in sentences:
+                        result = classifier(sentence)[0]
+                        label = result['label'].upper()
+                        score = result['score']
+
+                        if label == "POSITIVE":
+                            pos_scores.append(score)
+                        elif label == "NEGATIVE":
+                            neg_scores.append(score)
+
+                    avg_pos = sum(pos_scores) / len(pos_scores) if pos_scores else 0
+                    avg_neg = sum(neg_scores) / len(neg_scores) if neg_scores else 0
+                    total_sentences = len(sentences)
+                    neg_ratio = len(neg_scores) / total_sentences if total_sentences > 0 else 0
+
+                   
+                    if avg_neg >= 0.35 or neg_ratio >= 0.4:
+                        mood = "gloomy"
+                    elif avg_pos > (avg_neg + 0.3) and avg_pos >= 0.70:
+                        mood = "happy"
+                    else:
+                        mood = "normal" # Catches mild-positive
+
+                    print(f" MODEL USED → Avg_Pos={avg_pos:.2f}, Avg_Neg={avg_neg:.2f}, Neg_Ratio={neg_ratio:.2f} → {mood}")
+
             else:
-                messages.error(request, "Diary entry cannot be empty!")
-                return redirect("add_diary_entry")
+                print(f" KEYWORD USED → {mood}")
 
-        # Determine mood
-        if len(content.split()) <= 2:
-            mood = "neutral"
-        else:
-            classifier = get_sentiment_analyzer()
-            result = classifier(content[:512])[0]
-            label = result['label'].lower()
-            score = result['score']
-            mood = "neutral"
-            if score >= 0.5:
-                if "positive" in label:
-                    mood = "positive"
-                elif "negative" in label:
-                    mood = "negative"
+        except Exception as e:
+            print("⚠️ Sentiment detection error:", e)
+            if mood is None:
+                mood = "normal"
 
-        # Pick feedback based on mood
+        
         feedback_messages = Feedback.objects.filter(mood_category=mood)
         feedback_obj = random.choice(list(feedback_messages)) if feedback_messages.exists() else None
-        feedback_text = feedback_obj.message if feedback_obj else None
 
-        # Save diary entry with feedback
         new_entry = DiaryEntry.objects.create(
             user=request.user,
             content=content,
@@ -265,18 +334,10 @@ def add_diary_entry(request):
             feedback=feedback_obj
         )
 
-        # AJAX response
         if request.content_type == "application/json":
-            return JsonResponse({
-                "success": True, 
-                "entry_id": new_entry.id  # send the new entry's ID
-            })
-        # Normal POST: redirect based on role
-        # Normal POST: redirect regular users to their dashboard
+            return JsonResponse({"success": True, "entry_id": new_entry.id})
         return redirect("user_dashboard")
-  
 
-    # GET request: render form
     return render(request, "add_diary_entry.html")
 
                 
@@ -285,16 +346,15 @@ def view_diary_entry(request, entry_id):
     entry = get_object_or_404(DiaryEntry, id=entry_id, user=request.user)
     feedback_message = entry.feedback.message if entry.feedback else None
 
-    # Get the 3 entries **up to this one, ordered by created_at descending**
-    last_3_entries = list(DiaryEntry.objects.filter(
+    last_8_entries = list(DiaryEntry.objects.filter(
         user=request.user,
-        created_at__lte=entry.created_at  # only entries before or at this one
-    ).order_by('-created_at')[:3])
+        created_at__lte=entry.created_at 
+    ).order_by('-created_at')[:8])
 
-    # Check if this entry is the 3rd consecutive negative
+    
     seek_help = False
     therapists = []
-    if len(last_3_entries) == 3 and all(e.mood == 'negative' for e in last_3_entries) and last_3_entries[0].id == entry.id:
+    if len(last_8_entries) == 8 and all(e.mood == 'gloomy' for e in last_8_entries) and last_8_entries[0].id == entry.id:
         seek_help = True
         therapists = TherapistContact.objects.all()[:3]  # show up to 3
 
@@ -379,23 +439,49 @@ def manage_feedback(request):
     return render(request, "manage_feedback.html", context)
 
 
-@login_required
+
+
 def add_feedback(request):
-    if not hasattr(request.user, "role") or request.user.role != "admin":
-        messages.error(request, "Access denied.")
-        return redirect("home")
+    if request.method == 'POST':
+        mood = request.POST.get('mood_category')
+        ftype = request.POST.get('type')
 
-    if request.method == "POST":
-        mood = request.POST.get("mood")
-        message = request.POST.get("message")
-        if mood and message:
-            Feedback.objects.create(mood_category=mood, message=message)
-            messages.success(request, "Feedback added successfully.")
-            return redirect("manage_feedback")
-        else:
-            messages.error(request, "All fields are required.")
+       
+        message = ''
+        music_link = video_link = game_link = ''
 
-    return render(request, "feedback_form.html", {"action": "Add"})
+        if ftype == 'text':
+            message = request.POST.get('message_text', '')
+        elif ftype == 'music':
+            message = request.POST.get('message_music', '')
+            music_link = request.POST.get('music_link', '')
+        elif ftype == 'video':
+            message = request.POST.get('message_video', '')
+            video_link = request.POST.get('video_link', '')
+        elif ftype == 'game':
+            message = request.POST.get('message_game', '')
+            game_link = request.POST.get('game_link', '')
+
+        feedback = Feedback(
+            mood_category=mood,
+            type=ftype,
+            message=message,         # now message is always saved
+            music_link=music_link,
+            video_link=video_link,
+            game_link=game_link
+        )
+
+        try:
+            feedback.clean()  # validates exactly one field is filled
+            feedback.save()
+            messages.success(request, "Feedback added successfully!")
+            return redirect('manage_feedback')
+        except ValidationError as e:
+            messages.error(request, e.message)
+            return render(request, 'feedback_form.html', {'action': 'Add', 'feedback': feedback})
+
+    return render(request, 'feedback_form.html', {'action': 'Add'})
+
 
 @login_required
 def edit_feedback(request, feedback_id):
@@ -406,18 +492,60 @@ def edit_feedback(request, feedback_id):
     feedback = get_object_or_404(Feedback, id=feedback_id)
 
     if request.method == "POST":
-        mood = request.POST.get("mood")
-        message = request.POST.get("message")
-        if mood and message:
-            feedback.mood_category = mood
-            feedback.message = message
+        mood = request.POST.get("mood_category")
+        ftype = request.POST.get("type")
+
+        message = ''
+        music_link = video_link = game_link = ''
+
+        if ftype == 'text':
+            message = request.POST.get('message_text', '')
+        elif ftype == 'music':
+            message = request.POST.get('message_music', '')
+            music_link = request.POST.get('music_link', '')
+        elif ftype == 'video':
+            message = request.POST.get('message_video', '')
+            video_link = request.POST.get('video_link', '')
+        elif ftype == 'game':
+            message = request.POST.get('message_game', '')
+            game_link = request.POST.get('game_link', '')
+
+        feedback.mood_category = mood
+        feedback.type = ftype
+        feedback.message = message
+        feedback.music_link = music_link
+        feedback.video_link = video_link
+        feedback.game_link = game_link
+
+        try:
+            feedback.clean()
             feedback.save()
             messages.success(request, "Feedback updated successfully.")
             return redirect("manage_feedback")
-        else:
-            messages.error(request, "All fields are required.")
+        except ValidationError as e:
+            messages.error(request, e.message)
 
-    return render(request, "feedback_form.html", {"feedback": feedback, "action": "Edit"})
+    # 🧠 New section: pre-fill only the relevant fields
+    initial_fields = {
+        "message_text": feedback.message if feedback.type == "text" else "",
+        "message_music": feedback.message if feedback.type == "music" else "",
+        "music_link": feedback.music_link if feedback.type == "music" else "",
+        "message_video": feedback.message if feedback.type == "video" else "",
+        "video_link": feedback.video_link if feedback.type == "video" else "",
+        "message_game": feedback.message if feedback.type == "game" else "",
+        "game_link": feedback.game_link if feedback.type == "game" else "",
+    }
+
+    return render(request, "feedback_form.html", {
+        "feedback": feedback,
+        "action": "Edit",
+        **initial_fields
+    })
+
+
+
+        
+
 
 @login_required
 def delete_feedback(request, feedback_id):
@@ -454,7 +582,7 @@ def user_feedback(request):
     if latest_entry:
         mood = latest_entry.mood
     else:
-        mood = 'neutral'
+        mood ='normal'
 
     # Get all feedback messages for this mood
     feedback_list = Feedback.objects.filter(mood_category=mood)
@@ -462,23 +590,21 @@ def user_feedback(request):
     # Pick up to 3 random suggestions
     suggestions = random.sample(list(feedback_list), min(3, feedback_list.count())) if feedback_list.exists() else []
 
-    # Optional: pick one random quote from the suggestions
     quote = random.choice(suggestions).message if suggestions else None
 
-    # Emoji mapping
     mood_emoji = {
-        'positive': '😃',
-        'neutral': '😐',
-        'negative': '😞',
+        'happy': '😃',
+        'normal': '😐',
+        'gloomy': '😞',
     }
 
-    # Check last 3 consecutive entries for negative mood
-    last_3_entries = DiaryEntry.objects.filter(user=request.user).order_by('-created_at')[:3]
+    
+    last_8_entries = DiaryEntry.objects.filter(user=request.user).order_by('-created_at')[:8]
     seek_help = False
-    if len(last_3_entries) == 3 and all(entry.mood == 'negative' for entry in last_3_entries):
+    if len(last_8_entries) == 8 and all(entry.mood == 'gloomy' for entry in last_8_entries):
         seek_help = True
-        # Optional: get some therapist contact(s)
-        therapists = TherapistContact.objects.all()[:3]  # show up to 3
+        
+        therapists = TherapistContact.objects.all()[:3]  
 
     context = {
         'mood': mood,
@@ -498,15 +624,15 @@ def user_feedback(request):
 def user_mood_summary(request):
     user = request.user
 
-    # Get month/year from GET params, default to current month
+    
     month = int(request.GET.get('month', timezone.now().month))
     year = int(request.GET.get('year', timezone.now().year))
 
-    # First and last day of the month
+    
     first_day = date(year, month, 1)
     last_day = date(year, month, calendar.monthrange(year, month)[1])
 
-    # Filter diary entries for this month
+    
     month_entries = DiaryEntry.objects.filter(
         user=user,
         created_at__date__gte=first_day,
@@ -517,16 +643,16 @@ def user_mood_summary(request):
     total_entries = month_entries.count()
 
     # Count mood occurrences
-    positive_count = month_entries.filter(mood='positive').count()
-    neutral_count = month_entries.filter(mood='neutral').count()
-    negative_count = month_entries.filter(mood='negative').count()
+    happy_count = month_entries.filter(mood='happy').count()
+    normal_count = month_entries.filter(mood='normal').count()
+    gloomy_count = month_entries.filter(mood='gloomy').count()
 
     # Insight
     if total_entries == 0:
         mood_insight = "No entries this month. Start journaling to track your mood!"
-    elif negative_count > total_entries / 2:
+    elif gloomy_count > total_entries / 2:
         mood_insight = "You've had a few low days this month. Try some self-care 💛"
-    elif positive_count > total_entries / 2:
+    elif happy_count > total_entries / 2:
         mood_insight = "You’ve been feeling great this month! Keep up the good energy 🌞"
     else:
         mood_insight = "Your moods are balanced this month. Keep journaling 🧘"
@@ -535,28 +661,28 @@ def user_mood_summary(request):
     prev_month = first_day - timedelta(days=1)
     next_month = last_day + timedelta(days=1)
 
-    # Last 5 entries for display
+    
     recent_entries = month_entries.order_by('-created_at')[:5]
 
     # Pass month name to template
-    month_name = first_day.strftime("%B")  # Example: "September"
+    month_name = first_day.strftime("%B")  
 
     context = {
         'month': month,
         'year': year,
         'month_name': month_name,
         'total_entries': total_entries,
-        'positive_count': positive_count,
-        'neutral_count': neutral_count,
-        'negative_count': negative_count,
+        'happy_count': happy_count,
+        'normal_count': normal_count,
+        'gloomy_count': gloomy_count,
         'mood_insight': mood_insight,
         'prev_month': {'month': prev_month.month, 'year': prev_month.year},
         'next_month': {'month': next_month.month, 'year': next_month.year},
         'recent_entries': recent_entries,
         'mood_data': json.dumps({
-            'positive': positive_count,
-            'neutral': neutral_count,
-            'negative': negative_count
+            'happy': happy_count,
+            'normal': normal_count,
+            'gloomy': gloomy_count
         }),
     }
     return render(request, 'user_mood_summary.html', context)
@@ -570,7 +696,7 @@ def admin_mood_summary(request):
 
     all_users = User.objects.exclude(is_staff=True)
     target_user = None
-    positive_count = neutral_count = negative_count = 0
+    happy_count = normal_count = gloomy_count = 0
     mood_insight = ''
     month_name = calendar.month_name[month]
 
@@ -586,13 +712,13 @@ def admin_mood_summary(request):
                 created_at__year=year,
                 created_at__month=month
             )
-            positive_count = entries.filter(mood='positive').count()
-            neutral_count = entries.filter(mood='neutral').count()
-            negative_count = entries.filter(mood='negative').count()
+            happy_count = entries.filter(mood='happy').count()
+            normal_count = entries.filter(mood='normal').count()
+            gloomy_count = entries.filter(mood='gloomy').count()
 
-            total = positive_count + neutral_count + negative_count
+            total = happy_count + normal_count + gloomy_count
             if total > 0:
-                mood_insight = f"Positive: {positive_count/total*100:.1f}%, Neutral: {neutral_count/total*100:.1f}%, Negative: {negative_count/total*100:.1f}%"
+                mood_insight = f"Happy: {happy_count/total*100:.1f}%, Normal: {normal_count/total*100:.1f}%, Gloomy: {gloomy_count/total*100:.1f}%"
             else:
                 mood_insight = "No entries for this month."
         except User.DoesNotExist:
@@ -601,9 +727,9 @@ def admin_mood_summary(request):
     context = {
         'all_users': all_users,
         'target_user': target_user,
-        'positive_count': positive_count,
-        'neutral_count': neutral_count,
-        'negative_count': negative_count,
+        'happy_count': happy_count,
+        'normal_count': normal_count,
+        'gloomy_count': gloomy_count,
         'mood_insight': mood_insight,
         'month': month,
         'month_name': month_name,
@@ -618,7 +744,7 @@ def admin_mood_summary(request):
 #admin therapist
 @login_required
 def manage_therapists(request):
-    # Only admins allowed
+    
     if not hasattr(request.user, "role") or request.user.role != "admin":
         messages.error(request, "Access denied. Admins only.")
         return redirect("home")
@@ -741,17 +867,17 @@ def diary_calendar(request):
                 week_data.append({"date": day, "is_current_month": False})
         calendar_data.append(week_data)
 
-    # Unique entry dates in ascending order
+    
     all_dates = DiaryEntry.objects.filter(user=user).dates('created_at', 'day')
 
-# Reverse to have newest first
+
     all_entries = list(reversed(all_dates))
 
     streak = 0
     prev_date = today
 
     for entry_date in all_entries:
-    # check if today counts
+    
         if streak == 0 and entry_date == prev_date:
             streak += 1
     # check consecutive days
@@ -781,36 +907,33 @@ def about_page(request):
     return render(request, 'about.html')
 
 
-# views.py
-
-# ... (import statements at the top)
-from journal.models import UserReport # <-- ENSURE THIS IS IMPORTED
+ 
 
 # User Submission for Site Feedback/Complaints
 @login_required
 def submit_report(request):
     if request.method == "POST":
-        # ... (get report data: report_type, subject, message) ...
         report_type = request.POST.get('report_type')
         subject = request.POST.get('subject')
         message = request.POST.get('message')
 
         if subject and message:
-            # Create the report
-            # ... (UserReport.objects.create logic) ...
-            
-            messages.success(request, "Thank you! Your report has been submitted to the admin team.")
-            
-            # The user is authenticated here, so redirect to the secure page.
-            # If they log out afterward, the message may still briefly persist in the session, 
-            # but this is the correct secure redirection.
-            return redirect("user_dashboard")
+            UserReport.objects.create(
+                user=request.user,
+                report_type=report_type,
+                subject=subject,
+                message=message,
+                submitted_at=timezone.now(),
+                is_resolved=False
+            )
+           
+            messages.success(request, "✅ Thank you! Your report has been submitted successfully.")
+            return render(request, "report_form.html")  
+
         else:
-            messages.error(request, "Subject and Message fields are required.")
-            # Fall back to GET request handler if POST fails validation
-            return redirect("submit_report") 
-    
-    # GET Request: Renders the form
+            messages.error(request, "⚠️ Subject and Message fields are required.")
+            return render(request, "report_form.html")
+
     return render(request, "report_form.html")
 
 
@@ -819,7 +942,7 @@ def submit_report(request):
 
 @login_required
 def manage_reports(request):
-    # Only allow admin users
+    
     if not hasattr(request.user, "role") or request.user.role != "admin":
         messages.error(request, "Access denied. Admins only.")
         return redirect("home")
@@ -834,7 +957,7 @@ def manage_reports(request):
             messages.success(request, f"Report {report_id} marked as resolved.")
             return redirect("manage_reports")
 
-    # Get reports: show unresolved first, then resolved
+    
     reports = UserReport.objects.all().order_by('is_resolved', '-submitted_at')
 
     context = {

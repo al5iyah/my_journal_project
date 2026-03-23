@@ -509,9 +509,27 @@ h1 {
     text-shadow: 1px 1px 2px rgba(255,255,255,0.6);
 }
 
-span.positive { color: #2e7d32; }
-span.neutral  { color: #f9a825; }
-span.negative { color: #c62828; }
+span.happy { color: #2e7d32; }
+span.normal  { color: #f9a825; }
+span.gloomy { color: #c62828; }
+
+
+td.happy {
+    color: #2e7d32;  /* Gold / yellow */
+    font-weight: bold;
+}
+
+td.normal {
+    color: #f9a825;  /* Deep sky blue */
+    font-weight: bold;
+}
+
+td.gloomy {
+    color: #c62828;  /* Dark red */
+    font-weight: bold;
+}
+
+
 
 /* Feedback */
 .feedback-box {
@@ -543,6 +561,12 @@ span.negative { color: #c62828; }
     color: #990000;
 }
 
+.feedback-icon {
+    width: 32px;
+    height: 32px;
+    vertical-align: middle;
+    margin-left: 5px;
+}
 
 /* ================= ABOUT PAGE CONTENT STYLES ================= */
 
@@ -815,3 +839,4 @@ span.negative { color: #c62828; }
     background-color: #a97456;
     transform: translateY(-2px);
 }
+

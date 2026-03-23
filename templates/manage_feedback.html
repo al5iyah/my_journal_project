@@ -20,19 +20,19 @@
         class="table-btn {% if not selected_mood %}active{% endif %}">All</a>
 
     <div class="mood-filters">
-        <a href="?mood=positive" 
-            class="table-btn positive {% if selected_mood == 'positive' %}active{% endif %}">
-            😊 Positive
+        <a href="?mood=happy" 
+            class="table-btn happy {% if selected_mood == 'happy' %}active{% endif %}">
+            😊 Happy
         </a>
 
-        <a href="?mood=neutral" 
-            class="table-btn neutral {% if selected_mood == 'neutral' %}active{% endif %}">
-            😐 Neutral
+        <a href="?mood=normal" 
+            class="table-btn normal {% if selected_mood == 'normal' %}active{% endif %}">
+            😐 Normal
         </a>
 
-        <a href="?mood=negative" 
-            class="table-btn negative {% if selected_mood == 'negative' %}active{% endif %}">
-            ☹️ Negative
+        <a href="?mood=gloomy" 
+            class="table-btn gloomy {% if selected_mood == 'gloomy' %}active{% endif %}">
+            ☹️ Gloomy
         </a>
     </div>
 </div>
@@ -40,33 +40,49 @@
 
     <a href="{% url 'add_feedback' %}" class="table-btn add-btn">➕ Add New Feedback</a>
 
-    <table>
-        <thead>
-            <tr>
-                <th>Mood</th>
-                <th>Message</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for fb in feedback_messages %}
-            <tr>
-                <td>{{ fb.mood_category|title }}</td>
-                <td>{{ fb.message }}</td>
-                <td class="actions">
-                    <div class="action-buttons">
-                           <a href="{% url 'edit_feedback' fb.id %}" class="table-btn">✏️ Edit</a>
-                           <a href="{% url 'delete_feedback' fb.id %}" class="table-btn delete-btn">🗑 Delete</a>
-                    </div>
-                </td>
 
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="3" class="empty-row">No feedback available yet.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
+    <table>
+    <thead>
+        <tr>
+            <th>Mood</th>
+            <th>Type</th>
+            <th>Content / Link</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for fb in feedback_messages %}
+        <tr>
+            <td>{{ fb.mood_category|title }}</td>
+            <td>{{ fb.type|title }}</td>
+           <td>
+    {% if fb.message %}
+        <strong>Message:</strong> {{ fb.message }}<br>
+    {% endif %}
+
+    {% if fb.type == 'music' and fb.music_link %}
+        <strong>Link:</strong> <a href="{{ fb.music_link }}" target="_blank">🎵 Music Link</a><br>
+    {% elif fb.type == 'video' and fb.video_link %}
+        <strong>Link:</strong> <a href="{{ fb.video_link }}" target="_blank">📹 Video Link</a><br>
+    {% elif fb.type == 'game' and fb.game_link %}
+        <strong>Link:</strong> <a href="{{ fb.game_link }}" target="_blank">🎮 Game Link</a><br>
+    {% endif %}
+</td>
+
+            <td class="actions">
+                <div class="action-buttons">
+                    <a href="{% url 'edit_feedback' fb.id %}" class="table-btn">✏️ Edit</a>
+                    <a href="{% url 'delete_feedback' fb.id %}" class="table-btn delete-btn">🗑 Delete</a>
+                </div>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4" class="empty-row">No feedback available yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+    </div>
 {% endblock %}

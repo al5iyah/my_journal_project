@@ -24,11 +24,27 @@
         </div>
 
         <!-- Feedback (if exists) -->
-        {% if feedback_message %}
-        <div class="entry-info-box feedback-box {{ entry.mood }}">
-            ✨ Feedback: {{ feedback_message }}
-        </div>
-        {% endif %}
+{% if entry.feedback %}
+<div class="entry-info-box feedback-box {{ entry.mood }}">
+    ✨ Feedback: {{ entry.feedback.message }}
+
+    {% if entry.feedback.type == 'music' and entry.feedback.music_link %}
+        <a href="{{ entry.feedback.music_link }}" target="_blank">
+            <img src="{% static 'icons/spotify.png' %}" alt="Music" class="feedback-icon">
+        </a>
+    {% elif entry.feedback.type == 'video' and entry.feedback.video_link %}
+        <a href="{{ entry.feedback.video_link }}" target="_blank">
+            <img src="{% static 'icons/youtube.png' %}" alt="Video" class="feedback-icon">
+        </a>
+    {% elif entry.feedback.type == 'game' and entry.feedback.game_link %}
+        <a href="{{ entry.feedback.game_link }}" target="_blank">
+            <img src="{% static 'icons/game.png' %}" alt="Game" class="feedback-icon">
+        </a>
+    {% endif %}
+</div>
+{% endif %}
+
+        
 
         <!-- Therapist suggestion -->
 {% if seek_help %}

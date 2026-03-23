@@ -397,7 +397,7 @@ tbody tr:hover {
     background: linear-gradient(135deg, #d9534f, #e57373); 
 }
 
-/* ================= FORM STYLES ================= */
+
 /* ================= FORM STYLES ================= */
 .container form {
     background-color: var(--bg-light);

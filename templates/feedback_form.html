@@ -13,20 +13,102 @@
 
     <form method="post">
         {% csrf_token %}
+
+        <!-- Mood -->
         <label for="mood">Mood:</label>
-        <select name="mood" id="mood" required>
+        <select name="mood_category" id="mood" required>
             <option value="">Select Mood</option>
-            <option value="positive" {% if feedback and feedback.mood_category == 'positive' %}selected{% endif %}>Positive</option>
-            <option value="neutral" {% if feedback and feedback.mood_category == 'neutral' %}selected{% endif %}>Neutral</option>
-            <option value="negative" {% if feedback and feedback.mood_category == 'negative' %}selected{% endif %}>Negative</option>
+            <option value="happy" {% if feedback and feedback.mood_category == 'happy' %}selected{% endif %}>Happy</option>
+            <option value="normal" {% if feedback and feedback.mood_category == 'normal' %}selected{% endif %}>Normal</option>
+            <option value="gloomy" {% if feedback and feedback.mood_category == 'gloomy' %}selected{% endif %}>Gloomy</option>
         </select>
 
-       <label for="message">Message:</label>
-    <textarea name="message" id="message" rows="4" required>{% if feedback %}{{ feedback.message }}{% endif %}</textarea>
-
-    <div class="form-actions">
-        <button type="submit">{{ action }} Feedback</button>
-    </div>
-</form>
+        <!-- Type -->
+        <label for="type">Type:</label>
+        <select name="type" id="type" required onchange="showRelevantField()">
+            <option value="">Select Type</option>
+            <option value="text" {% if feedback and feedback.type == 'text' %}selected{% endif %}>Text</option>
+            <option value="music" {% if feedback and feedback.type == 'music' %}selected{% endif %}>Music</option>
+            <option value="video" {% if feedback and feedback.type == 'video' %}selected{% endif %}>Video</option>
+            <option value="game" {% if feedback and feedback.type == 'game' %}selected{% endif %}>Game</option>
+        </select>
+<!-- Text -->
+<div id="text-field" class="type-field" style="display: none;">
+    <label for="message_text">Message:</label>
+    <textarea name="message_text" id="message_text" rows="4" class="full-width-input">
+        {% if feedback and feedback.type == 'text' %}{{ feedback.message }}{% endif %}
+    </textarea>
 </div>
+
+<!-- Music -->
+<div id="music-field" class="type-field" style="display: none;">
+    <label for="message_music">Message:</label>
+    <textarea name="message_music" id="message_music" rows="3" class="full-width-input">
+        {% if feedback and feedback.type == 'music' %}{{ feedback.message }}{% endif %}
+    </textarea>
+    <label for="music_link">Music URL:</label>
+    <input type="url" name="music_link" id="music_link" class="full-width-input"
+           value="{% if feedback and feedback.type == 'music' %}{{ feedback.music_link }}{% endif %}">
+</div>
+
+<!-- Video -->
+<div id="video-field" class="type-field" style="display: none;">
+    <label for="message_video">Message:</label>
+    <textarea name="message_video" id="message_video" rows="3" class="full-width-input">
+        {% if feedback and feedback.type == 'video' %}{{ feedback.message }}{% endif %}
+    </textarea>
+    <label for="video_link">Video URL:</label>
+    <input type="url" name="video_link" id="video_link" class="full-width-input"
+           value="{% if feedback and feedback.type == 'video' %}{{ feedback.video_link }}{% endif %}">
+</div>
+
+<!-- Game -->
+<div id="game-field" class="type-field" style="display: none;">
+    <label for="message_game">Message:</label>
+    <textarea name="message_game" id="message_game" rows="3" class="full-width-input">
+        {% if feedback and feedback.type == 'game' %}{{ feedback.message }}{% endif %}
+    </textarea>
+    <label for="game_link">Game URL:</label>
+    <input type="url" name="game_link" id="game_link" class="full-width-input"
+           value="{% if feedback and feedback.type == 'game' %}{{ feedback.game_link }}{% endif %}">
+</div>
+
+
+       
+
+        <div class="form-actions">
+            <button type="submit">{{ action }} Feedback</button>
+        </div>
+    </form>
+</div>
+<style>
+    .full-width-input {
+        width: 100%;
+        padding: 6px 10px;
+        font-size: 14px;
+        box-sizing: border-box; /* ensures padding doesn't break width */
+    }
+</style>
+
+<script>
+function showRelevantField() {
+    const type = document.getElementById('type').value;
+    document.querySelectorAll('.type-field').forEach(div => div.style.display = 'none');
+
+    if (type === 'text') {
+        document.getElementById('text-field').style.display = 'block';
+    } else if (type === 'music') {
+        document.getElementById('music-field').style.display = 'block';
+    } else if (type === 'video') {
+        document.getElementById('video-field').style.display = 'block';
+    } else if (type === 'game') {
+        document.getElementById('game-field').style.display = 'block';
+    }
+}
+
+// Initialize correct view when editing
+document.addEventListener("DOMContentLoaded", function() {
+    showRelevantField();
+});
+</script>
 {% endblock %}
